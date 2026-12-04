@@ -11,7 +11,7 @@
  *   - exec          : child_process, or vm.runIn*Context, or eval / new Function
  *   - network       : http, https, net, tls, dns, fetch, XMLHttpRequest, WebSocket
  *   - env           : process.env.<KEY> (config read)
- *   - envDump       : process.env used wholesale: JSON.stringify(process.env), {...process.env},
+ *   - envDump       : process.env used wholesale: stringifying all of process.env, {...process.env},
  *                     Object.keys/entries(process.env), process.env passed as a bare argument
  *   - execNamed     : exec capability that came from a module required BY NAME (child_process, vm)
  *   - evalDynamic   : eval / new Function / vm.runIn* whose input is not a string literal
