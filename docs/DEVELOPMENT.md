@@ -107,8 +107,14 @@ Express app is kept as an option: same routes, env vars and port (3001 unless `P
 |---|---|---|
 | Local | `make api` | `NULLVOID_API_SERVER=express make api` |
 | Railway / Docker | nothing to set | set `NULLVOID_API_SERVER=express` |
-| Vercel | `vercel.json` as committed | in the `api` service set `"framework": "express"`, `"entrypoint": "src/index.ts"` and `"buildCommand": "cd ../.. && npm run api:build"` |
 | Dev with reload | `npm run dev -w @nullvoid/api` | `npm run dev:express -w @nullvoid/api` |
+
+The API is not deployed on Vercel: scans run synchronously and the ML service loads its models
+on every cold start, which used up the Vercel Hobby Active CPU allowance. Vercel serves only the
+dashboard and proxies `/api/*` to the Railway API (see [DEPLOYMENT.md](DEPLOYMENT.md)).
+`npm run nitro:build:vercel -w @nullvoid/api` still builds the Vercel output, and
+[`vercel.full.json`](../vercel.full.json) holds the full Vercel config to switch back to (see
+[VERCEL_NITRO.md](VERCEL_NITRO.md#switching-the-api-back-to-vercel)).
 
 `npm run api:build` builds both (`dist/` for Express, `.output/` for Nitro), and
 `node packages/api/start.mjs` starts whichever `NULLVOID_API_SERVER` names. `npm test -w

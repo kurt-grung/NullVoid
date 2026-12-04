@@ -61,7 +61,7 @@ If the API should call the ML service for scoring, set the ML service URL in the
 
 - `ML_SERVICE_URL` – e.g. `https://your-ml-service.up.railway.app`
 
-(Only needed if you wire the API to call the ML service; the API's ML endpoints run commands locally when not on Vercel.)
+Without it `GET /ml/status` reports `serveAvailable: false` and the API cannot reach the scorer.
 
 ## Branch deployments
 

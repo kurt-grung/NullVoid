@@ -11,8 +11,8 @@ export function embeddedModelArtifactExists(): boolean {
 }
 
 /**
- * Base URL of the ML scoring service. An explicit ML_SERVICE_URL (e.g. the Vercel service
- * binding) always wins; otherwise a local server is assumed only when the model artifacts
+ * Base URL of the ML scoring service. An explicit ML_SERVICE_URL (e.g. the Railway ML
+ * service) always wins; otherwise a local server is assumed only when the model artifacts
  * are present next to the code.
  */
 export function resolveEmbeddedMlServiceUrl(): string | null {

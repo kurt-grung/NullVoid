@@ -943,7 +943,7 @@ app.get(
       }
     } else {
       serveHint =
-        'ML_SERVICE_URL is unset: on Vercel it comes from the ml-model service binding in vercel.json; locally, run nullvoid serve / make serve on port 8000';
+        'ML_SERVICE_URL is unset: on Railway set it on the API service to the ML service URL; locally, run nullvoid serve / make serve on port 8000';
     }
     res.json({
       available: ML_AVAILABLE,

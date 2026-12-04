@@ -101,7 +101,7 @@ async function fetchApi<T>(path: string, opts?: RequestInit): Promise<T> {
       }
     }
     const msg = text.startsWith('<')
-      ? `API error ${res.status}: API not reachable. Set VITE_API_URL in Vercel to your Railway API URL (see docs/DEPLOYMENT.md), or run the API locally on port 3001.`
+      ? `API error ${res.status}: API not reachable. Check that the Railway API is up and that vercel.json proxies /api to it (see docs/DEPLOYMENT.md), or run the API locally on port 3001.`
       : text;
     throw new Error(msg);
   }
