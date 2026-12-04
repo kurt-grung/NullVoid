@@ -1,10 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "ignoreCommand": "git log -1 --pretty=%B | grep -qF '[skip ci]'",
   "services": {
     "dashboard": {
       "root": "packages/dashboard",
       "framework": "vite",
+      "ignoreCommand": "git log -1 --pretty=%B | grep -qF '[skip ci]'",
       "installCommand": "cd ../.. && npm ci",
       "buildCommand": "cd ../.. && VITE_BASE=/ npm run dashboard:build",
       "outputDirectory": "dist",
