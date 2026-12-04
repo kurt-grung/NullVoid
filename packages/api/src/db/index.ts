@@ -23,28 +23,54 @@ async function db() {
   return useTurso ? getTursoDb() : getSqliteDb();
 }
 
+/**
+ * SQLite's datetime('now') stores UTC as "YYYY-MM-DD HH:MM:SS" with no zone, which
+ * browsers read as local time. Return it as ISO-8601 UTC. Values that already carry
+ * a zone (completed_at is written with toISOString()) are returned unchanged.
+ * The stored format is left alone so ORDER BY created_at keeps sorting correctly.
+ */
+const SQLITE_UTC = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2}(?:\.\d+)?)$/;
+
+export function toIsoUtc<T extends string | null | undefined>(value: T): T {
+  if (typeof value !== 'string') return value;
+  const m = SQLITE_UTC.exec(value);
+  return (m ? `${m[1]}T${m[2]}Z` : value) as T;
+}
+
+function withIsoDates<T extends { created_at: string; completed_at?: string | null }>(row: T): T {
+  const out = { ...row, created_at: toIsoUtc(row.created_at) };
+  if ('completed_at' in row) out.completed_at = toIsoUtc(row.completed_at);
+  return out;
+}
+
+function withIsoDatesOrUndefined<T extends { created_at: string; completed_at?: string | null }>(
+  row: T | undefined
+): T | undefined {
+  return row ? withIsoDates(row) : row;
+}
+
 export async function createOrganization(name: string): Promise<Organization> {
-  return (await db()).createOrganization(name);
+  return withIsoDates(await (await db()).createOrganization(name));
 }
 
 export async function listOrganizations(): Promise<Organization[]> {
-  return (await db()).listOrganizations();
+  return (await (await db()).listOrganizations()).map(withIsoDates);
 }
 
 export async function getOrganization(id: string): Promise<Organization | undefined> {
-  return (await db()).getOrganization(id);
+  return withIsoDatesOrUndefined(await (await db()).getOrganization(id));
 }
 
 export async function createTeam(organizationId: string, name: string): Promise<Team> {
-  return (await db()).createTeam(organizationId, name);
+  return withIsoDates(await (await db()).createTeam(organizationId, name));
 }
 
 export async function listTeams(organizationId?: string): Promise<Team[]> {
-  return (await db()).listTeams(organizationId);
+  return (await (await db()).listTeams(organizationId)).map(withIsoDates);
 }
 
 export async function getTeam(id: string): Promise<Team | undefined> {
-  return (await db()).getTeam(id);
+  return withIsoDatesOrUndefined(await (await db()).getTeam(id));
 }
 
 export async function insertScan(row: {
@@ -65,7 +91,7 @@ export async function updateScan(
 }
 
 export async function getScan(id: string): Promise<ScanRow | undefined> {
-  return (await db()).getScan(id);
+  return withIsoDatesOrUndefined(await (await db()).getScan(id));
 }
 
 export async function listScans(options: {
@@ -74,5 +100,5 @@ export async function listScans(options: {
   limit?: number;
   offset?: number;
 }): Promise<ScanRow[]> {
-  return (await db()).listScans(options);
+  return (await (await db()).listScans(options)).map(withIsoDates);
 }
