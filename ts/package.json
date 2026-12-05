@@ -51,13 +51,6 @@
   "engines": {
     "node": ">=20"
   },
-  "dependencies": {
-    "acorn": "8.15.0",
-    "acorn-walk": "8.3.4"
-  },
-  "optionalDependencies": {
-    "redis": "^4.7.0"
-  },
   "overrides": {
     "js-yaml": "^4.1.1"
   },
@@ -77,5 +70,8 @@
   ],
   "publishConfig": {
     "access": "public"
+  },
+  "devDependencies": {
+    "redis": "^4.7.1"
   }
 }

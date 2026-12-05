@@ -54,9 +54,14 @@ export class RedisCache {
    */
   private async initialize(): Promise<void> {
     try {
-      // Try to load redis module (optional dependency)
-
-      const redis = require('redis');
+      // redis is not a dependency of NullVoid (#100): install it next to
+      // NullVoid to use --enable-redis.
+      let redis: { createClient: (options: Record<string, unknown>) => RedisClient } | undefined;
+      try {
+        redis = require('redis');
+      } catch {
+        throw new Error('Redis cache needs the "redis" package: npm install redis');
+      }
 
       if (!redis) {
         throw new Error('Redis module not available');

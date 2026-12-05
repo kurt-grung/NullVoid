@@ -292,7 +292,7 @@ No fixed calendar dates — advance by **exit criteria** per phase.
 ### **Zero-Dependency Minimalism** *(in progress; [#100](https://github.com/kurt-grung/NullVoid/issues/100))*
 - **Built-ins First**: `fetch` instead of `axios`/`node-fetch`, `util.parseArgs` instead of `commander`
 - **Replace Small Deps**: Internal spinner, semver range parser, tar reader and a minimal YAML subset parser for rules files
-- **Keep the Parser**: `acorn`/`acorn-walk` stay, pinned exactly
+- **Own Parser**: a JavaScript parser and AST walker in `ts/src/lib/js/` replace `acorn`/`acorn-walk`, matching their output
 - **CI Guard**: Fail on any new runtime dependency without sign-off; then review `@nullvoid/api` and the dashboard
 
 ### **Testing & Quality**

@@ -1,5 +1,5 @@
 {
-  "_comment": "Runtime dependencies the published nullvoid CLI (ts/package.json) may have. Adding one needs a reviewed change to this file; versions must be exact pins. See issue #100.",
-  "dependencies": ["acorn", "acorn-walk"],
-  "optionalDependencies": ["redis"]
+  "_comment": "The published nullvoid CLI (ts/package.json) has no runtime dependencies (#100). Adding one needs a reviewed change to this file, with an exact version pin.",
+  "dependencies": [],
+  "optionalDependencies": []
 }
