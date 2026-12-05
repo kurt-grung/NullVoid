@@ -5,7 +5,7 @@
  * Compares CIDs across sources for consensus.
  */
 
-import axios from 'axios';
+import { getBuffer, getJson } from './http';
 import { computePackageCID, fetchFromIPFS } from './ipfsVerification';
 
 export interface ConsensusConfig {
@@ -44,10 +44,9 @@ async function fetchTarballFromNpm(
   timeout: number = 60000
 ): Promise<Buffer | null> {
   try {
-    const metaRes = await axios.get(
-      `https://registry.npmjs.org/${encodeURIComponent(packageName)}`,
-      { timeout: 10000 }
-    );
+    const metaRes = await getJson(`https://registry.npmjs.org/${encodeURIComponent(packageName)}`, {
+      timeout: 10000,
+    });
     const data = metaRes.data as {
       versions?: Record<string, { dist?: { tarball?: string } }>;
       'dist-tags'?: { latest?: string };
@@ -58,11 +57,8 @@ async function fetchTarballFromNpm(
       versionData = latest ? data.versions?.[latest] : undefined;
     }
     if (!versionData?.dist?.tarball) return null;
-    const tarballRes = await axios.get(versionData.dist.tarball, {
-      responseType: 'arraybuffer',
-      timeout,
-    });
-    return Buffer.from(tarballRes.data);
+    const tarballRes = await getBuffer(versionData.dist.tarball, { timeout });
+    return tarballRes.data;
   } catch {
     return null;
   }
@@ -89,13 +85,12 @@ async function fetchTarballFromGitHub(
       'User-Agent': 'NullVoid-Security-Scanner/2.1.0',
     };
     if (token) headers['Authorization'] = `Bearer ${token}`;
-    const res = await axios.get(url, {
-      responseType: 'arraybuffer',
+    const res = await getBuffer(url, {
       timeout,
       headers,
       validateStatus: (s) => s === 200,
     });
-    return Buffer.from(res.data);
+    return res.data;
   } catch {
     return null;
   }
@@ -103,10 +98,9 @@ async function fetchTarballFromGitHub(
 
 async function getRepoUrl(packageName: string, version: string): Promise<string | null> {
   try {
-    const metaRes = await axios.get(
-      `https://registry.npmjs.org/${encodeURIComponent(packageName)}`,
-      { timeout: 10000 }
-    );
+    const metaRes = await getJson(`https://registry.npmjs.org/${encodeURIComponent(packageName)}`, {
+      timeout: 10000,
+    });
     const data = metaRes.data as {
       versions?: Record<string, { repository?: string | { url?: string } }>;
       repository?: string | { url?: string };

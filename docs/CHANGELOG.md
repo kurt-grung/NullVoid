@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The CLI now has two runtime dependencies, `acorn` and `acorn-walk`, both pinned exactly. `axios`, `node-fetch`, `commander`, `ora`, `semver`, `js-yaml` and `tar` are replaced by small built-in modules on top of Node's `fetch`, `util.parseArgs` and `zlib` (#100). Help text, error messages and exit codes are unchanged.
+- Remote package scans no longer extract symlinks, hard links or device entries from tarballs.
+- CI fails when the CLI gains a runtime dependency that is not listed in `.github/cli-runtime-dependencies.json`, or one that is not pinned exactly.
+
+### Fixed
+
+- `nullvoid scan <target>` now applies its own options; previously `-f`, `-o` and similar were taken by the root command and ignored, so `nullvoid scan -f text` printed JSON.
+
 ## [2.2.0] - 2026-12-05
 
 ### Security

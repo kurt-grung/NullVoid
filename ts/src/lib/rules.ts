@@ -6,7 +6,7 @@
 
 import * as fs from 'fs';
 import * as path from 'path';
-import * as yaml from 'js-yaml';
+import { dumpYaml, parseYaml } from './yaml';
 
 /**
  * Rule configuration interface
@@ -235,7 +235,7 @@ export function parseRulesContent(
 ): EnhancedRules {
   let parsed: Record<string, unknown>;
   if (format === 'yaml') {
-    parsed = (yaml.load(content, { schema: yaml.JSON_SCHEMA }) as Record<string, unknown>) || {};
+    parsed = (parseYaml(content) as Record<string, unknown>) || {};
   } else if (format === 'json') {
     parsed = JSON.parse(content) as Record<string, unknown>;
   } else {
@@ -243,7 +243,7 @@ export function parseRulesContent(
     parsed =
       trimmed.startsWith('{') || trimmed.startsWith('[')
         ? (JSON.parse(content) as Record<string, unknown>)
-        : (yaml.load(content, { schema: yaml.JSON_SCHEMA }) as Record<string, unknown>) || {};
+        : (parseYaml(content) as Record<string, unknown>) || {};
   }
   return parseRulesPayload(parsed);
 }
@@ -561,7 +561,7 @@ export function createExampleRules(outputPath: string, format: 'json' | 'yaml' =
     if (format === 'json') {
       content = JSON.stringify(exampleRules, null, 2);
     } else {
-      content = yaml.dump(exampleRules, { indent: 2 });
+      content = dumpYaml(exampleRules);
     }
 
     fs.writeFileSync(outputPath, content);

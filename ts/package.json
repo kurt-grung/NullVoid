@@ -52,20 +52,8 @@
     "node": ">=20"
   },
   "dependencies": {
-    "acorn": "^8.15.0",
-    "acorn-walk": "^8.3.4",
-    "axios": "^1.13.5",
-    "commander": "^11.1.0",
-    "js-yaml": "^4.1.1",
-    "node-fetch": "^2.7.0",
-    "ora": "^5.4.1",
-    "semver": "^7.8.6",
-    "tar": "^8.1.2"
-  },
-  "devDependencies": {
-    "@types/js-yaml": "^4.0.9",
-    "@types/node-fetch": "^2.6.13",
-    "@types/semver": "^7.8.0"
+    "acorn": "8.15.0",
+    "acorn-walk": "8.3.4"
   },
   "optionalDependencies": {
     "redis": "^4.7.0"

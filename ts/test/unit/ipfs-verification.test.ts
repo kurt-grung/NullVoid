@@ -6,12 +6,8 @@ import * as fs from 'fs';
 import * as path from 'path';
 import * as os from 'os';
 import { describe, it, expect, beforeEach, afterEach, jest } from '@jest/globals';
-import axios from 'axios';
-import {
-  computePackageCID,
-  verifyPackageCID,
-  fetchFromIPFS,
-} from '../../src/lib/ipfsVerification';
+import * as http from '../../src/lib/http';
+import { computePackageCID, verifyPackageCID, fetchFromIPFS } from '../../src/lib/ipfsVerification';
 
 describe('IPFS Verification', () => {
   let tempDir: string;
@@ -70,7 +66,7 @@ describe('IPFS Verification', () => {
 
   describe('fetchFromIPFS', () => {
     it('should return null when gateway request fails', async () => {
-      const spy = jest.spyOn(axios, 'get').mockRejectedValueOnce(new Error('network down'));
+      const spy = jest.spyOn(http, 'getBuffer').mockRejectedValueOnce(new Error('network down'));
       const result = await fetchFromIPFS('bafkreinvalid', { GATEWAY_URL: 'https://ipfs.io' });
       expect(result).toBeNull();
       spy.mockRestore();
