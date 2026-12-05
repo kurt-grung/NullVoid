@@ -280,7 +280,7 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 - **Timeout Handling**: Improved timeout management using `setTimeout` instead of `req.setTimeout`
 - **Error Cleanup**: Enhanced timeout cleanup and error handling in signature verification
 
-## [2.3.0] - 2026-12-05
+## [Unreleased]
 
 ### Planned
 
