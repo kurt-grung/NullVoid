@@ -80,12 +80,14 @@ export const ENHANCED_RULES: EnhancedRules = {
       '/\\b(?:bc1|[13])[a-zA-HJ-NP-Z0-9]{25,39}\\b/[gimsuy]*[\\s\\S]{0,60}\\.replace',
       '/T[A-Za-z1-9]{33}/[gimsuy]*[\\s\\S]{0,60}\\.replace',
 
-      // Known malware markers (chalk/debug 2025 drainer, legacy samples)
-      'stealthProxyControl',
-      'runmask',
-      'newdlocal',
-      'checkethereumw',
-      '_0x112fa8',
+      // Known malware markers (chalk/debug 2025 drainer, legacy samples). The first
+      // character is in a class so this file, and NullVoid's published build, does
+      // not contain the marker it looks for.
+      '[s]tealthProxyControl',
+      '[r]unmask',
+      '[n]ewdlocal',
+      '[c]heckethereumw',
+      '[_]0x112fa8',
     ],
     severity: 'CRITICAL',
     description: 'Detects wallet provider hijacking and transaction/address manipulation',
@@ -153,14 +155,15 @@ export const ENHANCED_RULES: EnhancedRules = {
     patterns: [
       'stratum\\+tcp://',
       'stratum\\+ssl://',
-      'coinhive',
-      'coin-hive',
-      'cryptonight',
-      'crypto-?loot',
-      'xmrig',
-      'minergate',
+      // First characters in a class so this file does not match its own patterns
+      '[c]oinhive',
+      '[c]oin-hive',
+      '[c]ryptonight',
+      '[c]rypto-?loot',
+      '[x]mrig',
+      '[m]inergate',
       'nicehash\\.com',
-      '(?:monero|xmr)[\\s\\S]{0,80}pool',
+      '(?:[m]onero|[x]mr)[\\s\\S]{0,80}[p]ool',
     ],
     severity: 'HIGH',
     description: 'Detects cryptocurrency mining libraries and pool connections',

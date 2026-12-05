@@ -1,6 +1,6 @@
 {
   "name": "nullvoid-monorepo",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "workspaces": [
     "packages/*",
     "ts"
@@ -45,7 +45,7 @@
     "ml:feedback-export": "cd ml-model && node export-feedback.js --feedback feedback.jsonl --out train.jsonl",
     "ml:train-ensemble": "cd ml-model && python3 train-ensemble.py --input train.jsonl",
     "api:build": "turbo run build --filter=@nullvoid/api",
-    "api:start": "turbo run build --filter=@nullvoid/api && node packages/api/dist/index.js",
+    "api:start": "turbo run build --filter=@nullvoid/api && node packages/api/start.mjs",
     "dashboard:dev": "turbo run dev --filter=dashboard",
     "dashboard:build": "turbo run build --filter=dashboard",
     "ml:scan": "node ts/dist/bin/nullvoid.js scan",
@@ -114,7 +114,7 @@
   },
   "overrides": {
     "js-yaml": "^4.1.1",
-    "tar": "^7.5.7",
+    "tar": "^8.1.2",
     "eslint": "^9.39.2",
     "qs": "6.17.1",
     "glob": "^14.0.3",
@@ -128,6 +128,6 @@
     "url": "https://github.com/kurt-grung/NullVoid/issues",
     "email": "caterer.01boars@icloud.com"
   },
-  "homepage": "https://github.com/kurt-grung/NullVoid#readme",
+  "homepage": "https://nullvoid-website.vercel.app/",
   "private": true
 }

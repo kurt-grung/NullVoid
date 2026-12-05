@@ -50,7 +50,7 @@ export default function Schedules() {
       <h1 className="text-xl font-semibold">Scheduled scans</h1>
       {apiUnavailable && (
         <p className="text-amber-700 text-sm">
-          API unavailable. Set <code>VITE_API_URL</code> in Vercel to your Railway API URL, or redeploy after the latest vercel.json fix.
+          API unavailable. Check that the Railway API is up; the dashboard reaches it through the <code>/api</code> proxy in vercel.json.
         </p>
       )}
       {error && <p className="text-red-600 text-sm">{error}</p>}

@@ -8,6 +8,8 @@
 
 **Ø NullVoid** — detect malicious code in JavaScript/Node.js projects and npm packages.
 
+Website and dashboard: [nullvoid-website.vercel.app](https://nullvoid-website.vercel.app/)
+
 Static analysis only: NullVoid never executes the code it scans. It combines AST-based structural and capability analysis, built-in and custom detection rules, lifecycle-script analysis (including scripts that hand off to `node x.js`), dependency-confusion analysis and public IoC lookups (npm advisories, GHSA, NVD, optionally Snyk). Detection quality is measured on every change: the [benchmark corpus](ts/benchmark/README.md) currently sits at **92% precision / 96% recall** at HIGH+, and CI fails if either regresses.
 
 ## What it detects

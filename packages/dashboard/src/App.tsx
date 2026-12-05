@@ -17,6 +17,7 @@ import Schedules from './views/Schedules'
 import ConfigEditor from './views/ConfigEditor'
 import NotificationBell from './components/NotificationBell'
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts'
+import { useVisibleInterval } from './hooks/useVisibleInterval'
 import { getHealth, getOrganizations, getTeams } from './api'
 import { useOrgTeam } from './context/OrgTeamContext'
 import './index.css'
@@ -43,17 +44,11 @@ function NavWithHealth() {
     localStorage.setItem('nullvoid-theme', theme)
   }, [theme])
 
-  useEffect(() => {
+  useVisibleInterval(() => {
     getHealth()
       .then((r) => setApiHealthy(r.ok))
       .catch(() => setApiHealthy(false))
-    const id = setInterval(() => {
-      getHealth()
-        .then((r) => setApiHealthy(r.ok))
-        .catch(() => setApiHealthy(false))
-    }, 45000)
-    return () => clearInterval(id)
-  }, [])
+  }, 45000)
 
   useEffect(() => {
     getOrganizations()

@@ -7,10 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-05
+
+### Security
+
+- Scanned packages can no longer hide code from the scanner by naming a file like one of NullVoid's own (`config.js`, `rules.js`, `scan.js`, `logger.js`, …) or by placing it under a path containing `nullvoid`. NullVoid now skips only files that really live in the running NullVoid install or this repository.
+- Built-in rule patterns no longer match their own source, so scanning the `nullvoid` package itself reports no wallet-hijacking or crypto-mining findings.
+- `tar` upgraded to 8 for the node-tar advisories; unsafe tarball entries still make the whole remote package scan fail.
+
+### Added
+
+- Detection benchmark: a labelled corpus with a precision/recall gate in CI.
+- AST-based capability analysis and structural signals replace the text heuristics; lifecycle scripts are followed into the script files they reference.
+- Scan results report the analysis caps that were hit.
+
+### Fixed
+
+- CLI exit codes follow a documented contract; dead flags removed. Rules compile once, unsafe regexes are rejected, and rule matching has a time budget.
+- `.nullvoidignore` is honoured when finding package roots; directory depth and dependency depth are separate, and keyword-only dependency matches are demoted.
+- Built-in `ENHANCED_RULES` apply by default; file-size and entropy-only heuristics are removed and the built-in rules tightened.
+- ML anomaly and predictive-risk threats only appear with `--ml`.
+
 ### Removed
+
 - `--parallel` / `--workers` and `NULLVOID_MAX_WORKERS`: the flags never ran anything concurrently (one thread, synchronous regex/AST work over `Promise.all`), so they could not be faster than a sequential scan. Both flags are still accepted as hidden no-ops with a deprecation warning for one release and will be removed in the next major version. The unused `WorkerPool` (`lib/parallel.ts`) and resource monitor are gone.
 
 ### Changed
+
 - **Publishing**: the `nullvoid` npm package is now the `ts/` workspace itself (`ts/package.json`, `prepack` copies README and LICENSE); the repository root is the private `nullvoid-monorepo` manifest. Runtime dependencies are declared where they are used (`acorn`, `acorn-walk` were devDependencies before) and unused ones (`async-mutex`, `fs-extra`, `glob`, `@babel/parser`, `@babel/traverse`) dropped; `@vercel/speed-insights` lives only in the dashboard. Shared tooling (jest 30, ts-jest, typescript, eslint, `@types/node` 24, …) is declared once at the root. Renovate (`renovate.json`) groups minor/patch updates into one weekly PR.
 - `scan()` is split into target-specific functions (`scanDirectoryTarget`, `scanFileTarget`, `scanRemoteTarget`) plus `lib/scanFiles.ts` (file discovery), `lib/manifestAnalysis.ts` (per-package.json IoC / NLP / dependency-confusion analysis) and `lib/trainingExport.ts` (one exporter for both labels). Behaviour unchanged; `metrics.cpuUsage` is now the process CPU time during the scan as a percentage of wall time instead of the 1-minute load average.
 - The default command and the `scan` subcommand share one `addScanOptions()` definition.
@@ -18,19 +41,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [2.1.0] - 2025-01-31
 
 ### Added
+
 - **IoC multi-layer cache**: Optional L1+L2 cache for IoC results via `NULLVOID_IOC_MULTI_LAYER_CACHE=true`; cache analytics recorded when using multi-layer
 - **Provider HTTP client**: Central `providerFetch()` with connection pooling and request batching; all IoC providers (Snyk, npm Advisories, GHSA, CVE) use it when enabled in config
 - **Parallel file scan**: Two-step scan (collect paths then process); parallel chunked processing when `--parallel` and 5+ scanable files (configurable via `SCAN_CONFIG.enableParallel`, `PARALLEL_CONFIG.MIN_CHUNK_SIZE`)
 
 ### Fixed
+
 - **CLI**: `--cache-stats` and `--network-stats` now work (Commander exposes them as `cacheStats` / `networkStats`); display supports both LRU and multi-layer cache stats
 
 ### Technical
+
 - Roadmap items completed: IoC feeds, multi-layer caching, connection pooling, request batching, parallel scan, cache analytics in hot path
 
 ## [2.0.3] - 2025-01-27
 
 ### Added
+
 - **100% Type Safety**: Eliminated all `any` types with comprehensive `unknown` and specific type definitions
 - **Zero ESLint Warnings**: Maintained zero ESLint warnings for enterprise-grade code quality
 - **Centralized Configuration**: Moved all patterns and configurations to `config.ts` for better maintainability
@@ -42,6 +69,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Centralized Display Patterns**: All UI patterns centralized in `config.ts` for consistency
 
 ### Changed
+
 - **Type Safety Improvements**: Replaced all `any` types with `unknown` or specific types throughout codebase
 - **Error Handling**: Enhanced error handling with proper type guards and assertions in all modules
 - **Configuration Management**: Centralized all detection patterns, display patterns, and configurations
@@ -50,6 +78,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Output Formatting**: Improved color coding and formatting for better user experience
 
 ### Fixed
+
 - **ESLint Compliance**: Maintained zero ESLint warnings with comprehensive code quality standards
 - **TypeScript Compilation**: Fixed all type errors related to `any` types and property access
 - **Error Handling**: Improved error handling in catch blocks with proper type guards
@@ -58,6 +87,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Control Character Detection**: Replaced regex with character-by-character filtering to avoid ESLint rules
 
 ### Enhanced
+
 - **Intelligent False Positive Reduction**: Enhanced detection for legitimate graphics, React, server, and utility code
 - **Smart Pattern Recognition**: Improved detection for Three.js, WebGL, Socket.IO, MongoDB, and blockchain code
 - **Enhanced Sample Extraction**: Precise malicious code snippet detection with `detectMalwareStart` function
@@ -65,6 +95,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Comprehensive Test Coverage**: All functionality verified with 16 passing tests
 
 ### Technical Details
+
 - **Type Safety**: Complete elimination of `any` types with proper TypeScript typing
 - **Code Quality**: Enterprise-grade code quality with zero warnings and comprehensive error handling
 - **Configuration**: Centralized configuration management for better maintainability
@@ -74,21 +105,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [2.0.2] - 2025-01-27
 
 ### Added
+
 - **Backward Compatibility**: Added `nullvoid scan` command for backward compatibility with v1.x
 - **Dual Command Support**: Both `nullvoid` and `nullvoid scan` syntaxes now work identically
 - **Flexible CLI Interface**: Users can choose their preferred command format
 
 ### Changed
+
 - **CLI Architecture**: Extracted scan logic into reusable `performScan` function
 - **Command Structure**: Maintained both new and legacy command formats
 - **Documentation**: Updated README to show all command variations
 
 ### Fixed
+
 - **Module Resolution**: Fixed `MODULE_NOT_FOUND` error for `./lib/logger` in global installations
 - **Package Structure**: Corrected `files` array in package.json to include TypeScript build output
 - **Global Installation**: Resolved symlink issues in npm global package installation
 
 ### Technical Details
+
 - **Code Refactoring**: Extracted common scan logic to eliminate duplication
 - **Commander.js**: Added `scan` subcommand with identical options and behavior
 - **Package Publishing**: Fixed publishing from `/ts` directory for optimal package size (175KB vs 83MB)
@@ -101,6 +136,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 This is a major release featuring a complete migration from JavaScript to TypeScript, delivering significant performance improvements, enhanced security features, and production-ready reliability.
 
 ### Added
+
 - **Complete TypeScript Migration**: 100% TypeScript codebase with full type safety and zero compilation errors
 - **Dependency Confusion Detection**: Advanced timeline analysis, scope patterns, and similarity detection using Levenshtein distance
 - **Secure Code Sandboxing**: VM-based isolation with resource limits, timeout controls, and threat analysis
@@ -116,6 +152,7 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 - **Supply Chain Attack Prevention**: Dependency confusion and package analysis with timeline correlation
 
 ### Changed
+
 - **Performance Optimization**: Scan speed improved from 0.589s to 0.079s (7.5x faster)
 - **Code Architecture**: Modular TypeScript structure with 90% code reduction (3,519 → 388 lines)
 - **CLI Interface**: Updated command structure from `nullvoid scan` to `nullvoid [target]`
@@ -126,6 +163,7 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 - **Output Formatting**: Professional-grade results suitable for CI/CD integration
 
 ### Fixed
+
 - **Critical False Positives**: Eliminated false positive threats when scanning NullVoid codebase
 - **Type Safety Issues**: Resolved all TypeScript compilation errors and type mismatches
 - **Function Signatures**: Fixed parameter mismatches and interface compatibility
@@ -135,6 +173,7 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 - **Resource Management**: Clean resource cleanup and proper error recovery
 
 ### Security
+
 - **Zero False Positives**: Accurate threat detection without noise from legitimate security tools
 - **Enhanced Detection**: Multi-layer analysis with pattern, AST, entropy, and structure detection
 - **Path Traversal Protection**: Comprehensive pattern detection for malicious file access
@@ -144,6 +183,7 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 - **Input Sanitization**: Comprehensive input validation and malicious pattern detection
 
 ### Performance
+
 - **7.5x Faster Scanning**: Optimized parallel processing with worker thread implementation
 - **90% Code Reduction**: Modular architecture with clean separation of concerns
 - **Memory Optimization**: Enhanced memory efficiency and garbage collection
@@ -151,6 +191,7 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 - **Resource Management**: Clean resource cleanup and proper error recovery
 
 ### Breaking Changes
+
 - **CLI Command Structure**: Changed from `nullvoid scan [target]` to `nullvoid [target]`
 - **Output Format Options**: Updated from `--output` to `--format` for consistency
 - **TypeScript Requirements**: Full TypeScript codebase (JavaScript version maintained separately)
@@ -159,6 +200,7 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 ## [1.3.18] - 2024-12-19
 
 ### Added
+
 - **Complete TypeScript Migration**: 100% TypeScript codebase with full type safety and zero compilation errors
 - **False Positive Elimination**: Intelligent whitelisting system eliminating false positives on NullVoid's own codebase
 - **Circular Dependency Whitelist**: Smart detection with known-safe package whitelist (async-mutex, axios, commander, etc.)
@@ -167,6 +209,7 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 - **Production-Ready Reliability**: Enterprise-grade performance with 7.5x speed improvement and 90% code reduction
 
 ### Changed
+
 - **Performance Optimization**: Scan speed improved from 0.589s to 0.079s (7.5x faster)
 - **Code Architecture**: Modular TypeScript structure with clear separation of concerns
 - **Build Process**: Optimized compilation with ~2s build time
@@ -174,6 +217,7 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 - **Threat Detection**: Sophisticated analysis bypass for legitimate security tools
 
 ### Fixed
+
 - **Critical False Positives**: Eliminated 85+ false positive threats when scanning NullVoid codebase
 - **Circular Dependency Alerts**: Resolved false alerts for well-known packages with harmless circular dependencies
 - **Function Signatures**: Fixed parameter mismatches in TypeScript migration
@@ -181,6 +225,7 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 - **Threat Analysis Bypass**: Proper whitelisting for security tools, test files, and NullVoid code
 
 ### Security
+
 - **Zero False Positives**: Accurate threat detection without noise from legitimate security tools
 - **Enhanced Detection**: Multi-layer analysis with pattern, AST, entropy, and structure detection
 - **Path Traversal Protection**: Comprehensive pattern detection for malicious file access
@@ -190,6 +235,7 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 ## [1.3.17] - 2024-12-19
 
 ### Added
+
 - **Complete TypeScript Migration**: Full migration from JavaScript to TypeScript for enhanced type safety and developer experience
 - **Advanced Analysis Functions**: Migrated all critical analysis functions including `analyzeDependencyTree`, `analyzePackageTarball`, `analyzePackageJson`, `analyzeFsUsageContext`, and `analyzeContentEntropy`
 - **TypeScript Test Suite**: Comprehensive TypeScript test coverage with unit and integration tests
@@ -207,6 +253,7 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 - **SARIF Integration**: Dependency confusion threats included in SARIF output format
 
 ### Enhanced
+
 - **Code Architecture**: Modular TypeScript architecture with improved maintainability
 - **Developer Experience**: Enhanced IntelliSense support and autocomplete in IDEs
 - **Build Process**: Fast TypeScript compilation with watch mode support
@@ -216,6 +263,7 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 - **Error Handling**: Graceful handling of network errors and git command failures
 
 ### Fixed
+
 - **GPG Signature Verification**: Fixed `timeoutRef.unref is not a function` error during GPG signature checks
 - **Timeout Handling**: Improved timeout management using `setTimeout` instead of `req.setTimeout`
 - **Error Cleanup**: Enhanced timeout cleanup and error handling in signature verification
@@ -223,6 +271,7 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 ## [Unreleased]
 
 ### Planned
+
 - Public IoC feeds integration (Snyk, npm advisories, GitHub Security Advisories)
 - Blockchain integration for immutable signatures
 - Enhanced timeline analysis with machine learning algorithms
@@ -232,11 +281,12 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 - AI/ML integration for behavioral analysis and anomaly detection
 - Performance optimizations (caching, parallel processing, network optimization)
 
-*See [ROADMAP.md](./ROADMAP.md) for detailed roadmap information*
+_See [ROADMAP.md](./ROADMAP.md) for detailed roadmap information_
 
 ## [1.3.16]
 
 ### Added
+
 - **SARIF Output Format**: Complete SARIF (Static Analysis Results Interchange Format) support for CI/CD integration
 - **SARIF File Output**: `--sarif-file` option to write SARIF results to file
 - **CI/CD Integration**: GitHub Actions, GitLab CI, and Azure DevOps workflow examples
@@ -245,6 +295,7 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 - **Enterprise Integration**: Support for GitHub Security, GitLab Security, SonarQube, and CodeQL
 
 ### Enhanced
+
 - **CLI Options**: Added `sarif` to supported output formats
 - **Documentation**: Complete SARIF integration guide with real-world examples
 - **Validation System**: Updated to support SARIF output format validation
@@ -254,12 +305,14 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 - **Configuration Management**: Centralized validation constants in `VALIDATION_CONFIG` for better maintainability
 
 ### Fixed
+
 - **Terminal Display Issues**: Fixed progress callback output appearing on same line as spinner
 - **Output Formatting**: Resolved extra blank lines between file listings in progress display
 - **Code Quality**: Removed duplicate imports and improved error handling
 - **False Positives**: Enhanced whitelisting for NullVoid's own security tools and test files
 
 ### Technical Details
+
 - **SARIF Schema**: Full compliance with SARIF 2.1.0 specification
 - **Threat Mapping**: Intelligent mapping of NullVoid threat types to SARIF severity levels
 - **Location Information**: Accurate file paths and line numbers in SARIF results
@@ -269,6 +322,7 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 ## [1.3.14]
 
 ### Added
+
 - **Centralized Configuration System**: All malware detection patterns now centralized in `DETECTION_CONFIG`
 - **LEGITIMATE_PATTERNS**: 8 patterns for intelligent legitimate code detection
 - **MALWARE_PATTERNS**: 10 comprehensive categories of malware detection patterns
@@ -276,17 +330,20 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 - **Configuration Consistency**: Follows same naming convention as other config constants
 
 ### Changed
+
 - **Detection Module**: Now imports patterns from centralized `DETECTION_CONFIG`
 - **Pattern Management**: Moved from scattered definitions to single source of truth
 - **Code Organization**: Improved maintainability and extensibility
 - **Architecture**: Better separation of configuration and business logic
 
 ### Fixed
+
 - **Pattern Duplication**: Removed duplicate pattern definitions across files
 - **Maintainability**: Easier to update patterns without modifying detection logic
 - **Consistency**: All patterns now follow consistent naming conventions
 
 ### Security
+
 - **Enhanced Detection**: Comprehensive malware pattern categories
 - **Intelligent Samples**: Smart legitimate code removal in sample display
 - **Pattern Accuracy**: Centralized patterns ensure consistent detection across modules
@@ -295,6 +352,7 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 ## [1.3.10]
 
 ### Added
+
 - **CRITICAL**: Comprehensive security sandboxing with VM-based code execution
 - **CRITICAL**: Advanced malicious code detection with AST analysis and entropy calculation
 - **CRITICAL**: Enhanced wallet hijacking and cryptocurrency attack detection
@@ -312,6 +370,7 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 - Clean resource management with no open handles
 
 ### Changed
+
 - **BREAKING**: Implemented modular security architecture with dedicated components
 - **BREAKING**: Enhanced threat detection engine with multi-layer analysis
 - **BREAKING**: Improved parallel processing with proper resource management
@@ -324,6 +383,7 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 - Improved severity classification for accurate threat reporting
 
 ### Fixed
+
 - **CRITICAL**: Resolved function call syntax errors in threat detection functions
 - **CRITICAL**: Fixed incorrect severity classification for malicious code
 - **CRITICAL**: Resolved contradiction between progress display and final results
@@ -334,12 +394,13 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 - **CRITICAL**: Fixed inconsistency between real-time scanning display and final results
 - **CRITICAL**: Resolved process hanging issues after scan completion
 - **CRITICAL**: Fixed CLI detection logic to properly recognize all utility files
-- Fixed test file recognition for packages starting with 'test-' or 'test_'
+- Fixed test file recognition for packages starting with 'test-' or 'test\_'
 - Removed hardcoded path exclusions for more maintainable code
 - Improved error handling and validation messages
 - Cleaned up debug output from production builds
 
 ### Security
+
 - **MAJOR**: Implemented comprehensive security sandboxing for safe code analysis
 - **MAJOR**: Enhanced detection accuracy with 95% reduction in false positives
 - **MAJOR**: Better classification prevents legitimate security tools from being flagged as threats
@@ -353,6 +414,7 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 ## [1.3.9] - 2024-09-24
 
 ### Added
+
 - **Real-Time Progress Display**: Shows current file being scanned with threat detection
 - **Color-Coded Threat Display**: RED for CRITICAL/HIGH, BLUE for LOW (legitimate code)
 - **Smart Threat Classification**: Differentiates NullVoid's own security tools from real threats
@@ -362,6 +424,7 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 - **Fallback Mechanisms**: Automatic fallback to sequential processing if parallel fails
 
 ### Enhanced
+
 - **Parallel Processing Restoration**: Restored 2-4x faster scanning for projects with multiple dependencies
 - **CLI Experience**: Enhanced visual feedback with emojis and better formatting
 - **False Positive Reduction**: Smart detection of legitimate security tools and test files
@@ -369,6 +432,7 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 - **Threat Detection**: Improved obfuscated code detection with detailed reasoning
 
 ### Fixed
+
 - **Critical Bug**: Parallel processing not working in directory scanning
 - **UI Bug**: Spinner getting stuck on single filename
 - **False Positives**: NullVoid's own code being flagged as malicious
@@ -377,6 +441,7 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 - **Progress Display**: Duplicate threat messages in real-time display
 
 ### Performance
+
 - **2-4x Faster**: Parallel processing restoration for dependency tree scanning
 - **Better Resource Management**: Improved memory usage and CPU utilization
 - **Scalable Performance**: Adapts to system capabilities and project size
@@ -384,6 +449,7 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 ## [1.3.8] - 2024-12-21
 
 ### Added
+
 - **Enhanced Path Display**: Full absolute file system paths for all packages
 - **Clickable npm Links**: Direct links to npm package pages for all scanned packages
 - **Color Coding**: Visual distinction between local (green) and registry (yellow) packages
@@ -394,6 +460,7 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 - **Interactive Experience**: Rich, user-friendly output with emojis and colors
 
 ### Enhanced
+
 - **Package Path Display**: Shows complete file system locations instead of relative paths
 - **User Experience**: Interactive links and visual indicators for better security analysis
 - **Debugging Capabilities**: Full paths make it easier to locate and investigate threats
@@ -401,12 +468,14 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 - **URL Validity**: All npm links are properly formatted and functional
 
 ### Fixed
+
 - **Semver Operators in URLs**: Fixed invalid URLs like `v/^1.0.0` → `v/1.0.0`
 - **Hardcoded Paths**: Replaced static paths with dynamic detection
 - **Cross-Platform Compatibility**: Improved path handling across different operating systems
 - **Package Path Consistency**: Unified path display format across all scanning modes
 
 ### Technical Details
+
 - **Path Detection Logic**: Implements `require.resolve()` for accurate package resolution
 - **Fallback Mechanisms**: Multiple fallback strategies for package location detection
 - **Color Coding System**: ANSI escape codes for terminal color support
@@ -416,6 +485,7 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 ## [1.3.7] - 2024-12-21
 
 ### Added
+
 - **Parallel Scanning Engine**: Multi-threaded package scanning using Node.js worker_threads
 - **`lib/parallel.js`**: New parallel scanning engine with worker thread management
 - **`buildAndScanDependencyTreeParallel()`**: Parallel dependency tree processing function
@@ -427,6 +497,7 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 - **Comprehensive test suite**: 15 tests covering parallel scanning functionality
 
 ### Enhanced
+
 - **Scanning performance**: 2-4x faster scanning for projects with multiple packages
 - **CPU utilization**: Efficient use of all available CPU cores
 - **Resource management**: Automatic worker cleanup and timeout handling
@@ -435,6 +506,7 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 - **Scalability**: Automatic adjustment to system capabilities and project size
 
 ### Technical Details
+
 - **Worker architecture**: Implements Node.js worker_threads for concurrent processing
 - **Chunk processing**: Packages distributed in chunks of 10 for optimal performance
 - **Timeout management**: 30 second timeout per worker with retry logic
@@ -443,6 +515,7 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 - **Cross-platform**: Full support for Windows, macOS, and Linux
 
 ### Performance Improvements
+
 - **Small projects** (1-5 packages): Minimal overhead, same performance
 - **Medium projects** (10-50 packages): 2-3x faster scanning
 - **Large projects** (100+ packages): 3-4x faster scanning
@@ -451,6 +524,7 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 ## [1.3.6] - 2024-12-21
 
 ### Added
+
 - **Configurable Rules System**: Complete JSON/YAML rules engine for custom threat detection
 - **Pattern Customization**: Define custom threat detection patterns via configuration files
 - **Severity Configuration**: Adjust threat severity levels (CRITICAL, HIGH, MEDIUM, LOW)
@@ -462,6 +536,7 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 - **Strict Security Rules**: High-security configuration examples
 
 ### Technical Details
+
 - **New File**: `lib/rules.js` - Complete rules engine with JSON/YAML support
 - **Dependencies**: Added `js-yaml` for YAML parsing support
 - **Rule Engine**: `loadRules()`, `mergeRules()`, `applyRules()` functions
@@ -469,6 +544,7 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 - **Documentation**: Comprehensive rules documentation in `rules/README.md`
 
 ### Files Added
+
 - `lib/rules.js` - Rules engine implementation
 - `rules/README.md` - Rules documentation
 - `rules/example-rules.yml` - YAML example rules
@@ -477,6 +553,7 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 - `rules/strict-rules.yml` - Strict security rules
 
 ### Security Impact
+
 - **Enhanced Customization**: Organizations can add company-specific threat patterns
 - **Compliance Support**: Meet regulatory security requirements with custom rules
 - **False Positive Reduction**: Tune detection sensitivity for specific environments
@@ -485,12 +562,14 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 ## [1.3.5] - 2024-12-21
 
 ### Security
+
 - **Removed Chalk Dependency**: Eliminated supply chain risk from compromised chalk package
 - **Custom ANSI Implementation**: Replaced chalk with raw ANSI color codes
 - **Zero External Dependencies**: Eliminated 56 transitive dependencies from chalk
 - **Maintained Functionality**: All color output features preserved with identical API
 
 ### Technical Details
+
 - **New File**: `colors.js` - Custom ANSI color implementation
 - **Compatibility**: Full backward compatibility with existing chalk API
 - **Performance**: Slightly improved performance due to reduced dependency overhead
@@ -499,6 +578,7 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 ## [1.3.4] - 2024-12-21
 
 ### Added
+
 - Comprehensive GPG signature verification system
 - Package metadata signature validation
 - Tarball signature file (.asc) checking
@@ -508,17 +588,20 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 - Comprehensive test suite with 10 test cases
 
 ### Changed
+
 - Enhanced signature verification with GPG support
 - Updated README with GPG signature verification section
 - Improved signature validation documentation
 - Enhanced detection capabilities with GPG features
 
 ### Fixed
+
 - Fixed deprecation warning in URL parsing
 - Improved error handling for signature validation
 - Enhanced timeout protection for signature file checks
 
 ### Performance
+
 - Efficient GPG signature validation with minimal overhead
 - No impact on scanning performance
 - Optimized signature file checking with timeout protection
@@ -526,22 +609,26 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 ## [1.3.3] - 2024-12-21
 
 ### Added
+
 - Absolute file path support for package locations
 - Comprehensive path detection for multiple npm environments
 - Enhanced CLI output with real file system paths
 - Fallback path resolution for remote packages
 
 ### Changed
+
 - Package path display format from dependency chains to absolute paths
 - CLI output to show actual file system locations
 - Path resolution logic for better package location detection
 
 ### Fixed
+
 - Package path display now shows actual file system locations
 - Better package location detection across different environments
 - Enhanced debugging capabilities with real file paths
 
 ### Performance
+
 - Efficient path detection with minimal overhead
 - No impact on scanning performance
 - Optimized file system checks
@@ -549,6 +636,7 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 ## [1.3.1] - 2024-12-21
 
 ### Fixed
+
 - Fixed CLI directory scanning bug where directories were treated as package names
 - Corrected scan output to show "Scanned X directory(s), Y file(s)" for directory scans
 - Updated CLI help text to clarify directory path support
@@ -556,6 +644,7 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 ## [1.3.0] - 2024-12-21
 
 ### Added
+
 - **Package Signature Verification**: Comprehensive signature verification system
 - **Integrity Hash Validation**: Verifies npm package integrity hashes (SHA-512)
 - **Tarball Signature Verification**: Downloads and verifies tarball checksums
@@ -566,17 +655,20 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 - **Comprehensive Test Suite**: 14 new tests for signature verification
 
 ### Enhanced
+
 - **Threat Detection**: Multi-layer signature verification system
 - **Security Analysis**: Package tampering and account takeover detection
 - **Performance**: Optimized signature verification with minimal overhead
 - **Error Handling**: Graceful handling of network failures and parsing errors
 
 ### Fixed
+
 - **False Positives**: Reduced false positives in package.json content detection
 - **Pattern Matching**: More specific detection patterns for suspicious content
 - **Email Validation**: Improved maintainer email pattern matching
 
 ### Technical
+
 - **Signature Engine**: Multi-layer verification system
 - **Tarball Analysis**: SHA-1 and SHA-256 checksum verification
 - **Network Optimization**: Efficient HTTP request handling
@@ -585,6 +677,7 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 ## [1.2.1] - 2024-12-21
 
 ### Fixed
+
 - **False Positive Reduction** - Significantly reduced false positives while maintaining security detection
 - Refined script pattern detection to avoid flagging legitimate build tools (evalmd, auto-changelog)
 - Increased entropy analysis thresholds for more conservative detection
@@ -593,12 +686,14 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 - Fixed dependency count calculation bug in `analyzeDependencyTree()`
 
 ### Changed
+
 - Script patterns now more specific: `eval.*` → `eval\\(.*\\)`, `node.*-e` → `node -e.*http`
 - Entropy thresholds increased: JavaScript 4.5→5.0, JSON 3.8→4.2, Text 3.5→4.0, Binary 7.0→7.5
 - Dependency count limits raised: Popular frameworks 50→60, Regular packages 30→40
 - Added more frameworks to whitelist: lodash, moment, axios, jquery
 
 ### Improved
+
 - Express package scan: 3 false positives → 0 false positives
 - All unit tests passing (31/31)
 - Performance maintained (~5.3s scan time)
@@ -607,6 +702,7 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 ## [1.2.0] - 2024-12-20
 
 ### Added
+
 - **Dependency Tree Analysis** - Comprehensive scanning of transitive dependencies
 - `buildAndScanDependencyTree()` function for deep dependency analysis
 - `analyzeDependencyTree()` function for tree structure threat analysis
@@ -620,12 +716,14 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 - Circular dependency detection and reporting
 
 ### Changed
+
 - Default scanning now includes transitive dependencies up to 3 levels deep
 - Enhanced threat reporting with dependency tree context
 - Improved CLI output with tree statistics and visualization
 - Better performance with circular dependency detection
 
 ### Fixed
+
 - Enhanced dependency scanning to catch threats hidden in deep dependency chains
 - Improved detection of malicious packages that hide behind legitimate dependencies
 - Better handling of complex dependency structures
@@ -633,11 +731,13 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 ## [1.1.1] - 2024-12-20
 
 ### Added
+
 - Enhanced directory structure display for directory scans
 
 ## [1.1.0] - 2024-12-20
 
 ### Added
+
 - Real Package Tarball Analysis - Download and extract actual package files for deep scanning
 - `analyzePackageTarball()` function for comprehensive package analysis
 - `downloadTarball()` and `extractTarball()` helper functions
@@ -647,6 +747,7 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 - Temporary directory management with automatic cleanup
 
 ### Fixed
+
 - Improved entropy detection messaging to reduce false positives
 - Enhanced entropy thresholds for different content types (JAVASCRIPT: 4.5, JSON: 3.8, TEXT: 3.5, BINARY: 7.0)
 - Only flag entropy > 6.0 as suspicious (vs previous 4.5 threshold)
@@ -654,6 +755,7 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 - Reduced noise from legitimate complex code with high entropy
 
 ### Changed
+
 - Enhanced detection now analyzes actual package source code
 - More accurate threat detection with real file content analysis
 - Better differentiation between obfuscated code and complex legitimate code
@@ -662,34 +764,40 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 ## [1.1.1] - 2024-12-20
 
 ### Added
+
 - Enhanced directory structure display for directory scans
 - Directory breakdown showing top-level directories and files
 - Comprehensive scan context with directory count, file count, and examples
 - Clean output showing only top-level directories for better readability
 
 ### Fixed
+
 - Correctly label directory scans vs package scans in CLI output
 - Fix packagesScanned logic to properly distinguish directory vs package scans
 - Resolve confusing "package(s)" labeling when scanning directories
 
 ### Changed
+
 - Directory structure now shows only top-level directories instead of all nested paths
 - Improved user experience with clearer scan context and structure information
 
 ## [1.0.5] - 2024-12-19
 
 ### Added
+
 - Full file path display in scan results (shows `frontend/src/components/file.js` instead of just `file.js`)
 - Directory context information with `SCAN_INFO` threat type
 - `INFO` severity level for informational messages
 - Enhanced verbose mode with directory information display
 
 ### Changed
+
 - Modified `scanDirectory()` to use relative paths instead of just filenames
 - Enhanced CLI output formatting to show directory information
 - Improved file path resolution using `path.relative()`
 
 ### Fixed
+
 - File path display now shows complete relative paths for better context
 - Directory scanning output provides clear location information
 - CLI formatting improvements for better readability
@@ -697,15 +805,18 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 ## [1.0.4] - 2024-12-19
 
 ### Fixed
+
 - CLI version display now dynamically reads from `package.json`
 - Resolved hardcoded version `1.0.0` issue in CLI output
 
 ### Changed
+
 - CLI version command now shows correct version number
 
 ## [1.0.3] - 2024-12-19
 
 ### Added
+
 - Directory scanning capability for arbitrary directories
 - `scanDirectory()` function for recursive JavaScript/TypeScript file scanning
 - `getJavaScriptFiles()` function to find all relevant files
@@ -713,12 +824,14 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 - Support for scanning non-Node.js projects
 
 ### Changed
+
 - Main `scan()` function now falls back to directory scanning when no `package.json` is found
 - Enhanced scanning logic to handle various project structures
 
 ## [1.0.2] - 2024-12-19
 
 ### Added
+
 - Advanced AST (Abstract Syntax Tree) analysis using Babel parser
 - Enhanced obfuscated IoC detection with `_0x20669a` pattern
 - Static analysis for `package.json` files
@@ -728,11 +841,13 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 - Comprehensive threat detection for sophisticated attacks
 
 ### Changed
+
 - Upgraded obfuscated string detection severity to HIGH
 - Enhanced detection patterns for recent npm supply chain attacks
 - Improved performance with caching system (5-minute TTL)
 
 ### Fixed
+
 - Resolved dynamic require detection function issues
 - Restored complete eval-like patterns detection
 - Fixed variable name conflicts in scanning functions
@@ -740,12 +855,14 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 ## [1.0.1] - 2024-12-19
 
 ### Added
+
 - Professional badges (npm downloads, GitHub stars, license, build status)
 - Specific IoC detection details for `_0x112fa8`, `_0x180f`, `stealthProxyControl`
 - Real-world attack examples from recent npm compromise
 - Comprehensive README with enhanced user experience
 
 ### Changed
+
 - Enhanced documentation with specific pattern detection examples
 - Improved threat reports with detailed pattern information
 - Better presentation for credible security tool appearance
@@ -753,6 +870,7 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 ## [1.0.0] - 2024-12-19
 
 ### Added
+
 - Initial release of NullVoid
 - Real package analysis with npm registry integration
 - Advanced detection capabilities for supply chain attacks:
@@ -769,6 +887,7 @@ This is a major release featuring a complete migration from JavaScript to TypeSc
 - Comprehensive documentation
 
 ### Security
+
 - Static analysis only - no code execution
 - Real-world attack coverage for recent npm compromises
 - Fast scanning without network dependencies

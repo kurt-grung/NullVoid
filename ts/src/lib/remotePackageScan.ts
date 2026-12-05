@@ -141,18 +141,25 @@ export async function downloadPackageToTemp(
 
   try {
     fs.writeFileSync(tarballPath, tarball);
+    // An unsafe entry is skipped, and the whole package is then refused.
+    let unsafeEntry: Error | undefined;
     await tar.extract({
       file: tarballPath,
       cwd: extractDir,
       strip: 1,
-      onentry(entry) {
+      filter(entryPath) {
         try {
-          assertSafeTarballEntry(entry.path, extractDir);
+          assertSafeTarballEntry(entryPath, extractDir);
+          return true;
         } catch (error) {
-          entry.destroy(error as Error);
+          unsafeEntry ??= error as Error;
+          return false;
         }
       },
     });
+    if (unsafeEntry) {
+      throw unsafeEntry;
+    }
   } catch (error) {
     cleanup();
     try {

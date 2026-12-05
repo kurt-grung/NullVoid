@@ -51,9 +51,15 @@ describe('API scan lifecycle', () => {
     expect(listRes.status).toBe(200);
     expect(listRes.body.scans.some((s: { id: string }) => s.id === scanId)).toBe(true);
 
-    const reportRes = await request(app)
-      .get(`/report/${scanId}`)
-      .query({ format: 'markdown' });
+    // Timestamps are ISO-8601 UTC, so browsers outside UTC don't shift them.
+    const listed = listRes.body.scans.find((s: { id: string }) => s.id === scanId);
+    for (const scan of [getRes.body, listed]) {
+      expect(scan.createdAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/);
+      expect(Math.abs(Date.parse(scan.createdAt) - Date.now())).toBeLessThan(60_000);
+      expect(scan.completedAt).toMatch(/Z$/);
+    }
+
+    const reportRes = await request(app).get(`/report/${scanId}`).query({ format: 'markdown' });
     expect(reportRes.status).toBe(200);
     expect(reportRes.headers['content-type']).toMatch(/markdown/);
     expect(reportRes.text.length).toBeGreaterThan(0);
