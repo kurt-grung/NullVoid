@@ -79,4 +79,30 @@ describe('published package contents', () => {
       );
     expect(unexpected).toEqual([]);
   });
+
+  // A relative require that leaves the package works in this repository but
+  // crashes every installed copy (the file is not in the tarball).
+  it('no source file imports a relative path outside the package', () => {
+    const srcDir = path.join(tsRoot, 'src');
+    const shipped = (target: string) =>
+      isInside(target, srcDir) || target === path.join(tsRoot, 'package.json');
+    const walk = (dir: string): string[] =>
+      fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+        const p = path.join(dir, e.name);
+        return e.isDirectory() ? walk(p) : e.name.endsWith('.ts') ? [p] : [];
+      });
+    const importRe = /(?:from\s+|require\(\s*|import\(\s*)['"](\.{1,2}\/[^'"]+)['"]/g;
+    const escaping = walk(srcDir).flatMap((file) =>
+      [...fs.readFileSync(file, 'utf8').matchAll(importRe)]
+        .map((m) => m[1] as string)
+        .filter((spec) => !shipped(path.resolve(path.dirname(file), spec)))
+        .map((spec) => `${path.relative(tsRoot, file)}: ${spec}`)
+    );
+    expect(escaping).toEqual([]);
+  });
 });
+
+function isInside(target: string, dir: string): boolean {
+  const rel = path.relative(dir, target);
+  return rel !== '' && !rel.startsWith('..') && !path.isAbsolute(rel);
+}
