@@ -20,7 +20,7 @@
     "lifecycleThreatCount"
   ],
   "feature_schema_version": 2,
-  "training_date": "2026-12-05T02:43:12.811957Z",
+  "training_date": "2026-12-05T02:49:29.298244Z",
   "dataset_size": 2957,
   "class_distribution": {
     "good": 2720,
@@ -594,7 +594,7 @@
     "calibration_file": "behavioral.calib.json",
     "sha256": {
       "model": "2a6d42d43d7e7d6074058c23acea860c77516af36bfa3f1d731c6b4b301d4510",
-      "calibration": "66acba34c63ef535898d7603f953f815c964f003f97a378d3239f9165d26b739"
+      "calibration": "8caa0478c395cfd90a90c2e446202139fbbba6a952b2900f9288d79a0031edda"
     }
   }
 }
