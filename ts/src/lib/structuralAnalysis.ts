@@ -3,7 +3,7 @@
  *
  * AST-derived signals that a file is obfuscated or has had code appended to
  * it. Replaces the text heuristics in detection.ts (hex-array regex, variable
- * mangling regex, module.exports regex) for files acorn can parse; those
+ * mangling regex, module.exports regex) for files the JavaScript parser can read; those
  * heuristics remain as the fallback when parsing fails.
  *
  * Strong signals (any one marks the file):
@@ -22,8 +22,9 @@
  * Minification (very long lines) is recorded as context, never as a signal.
  */
 
-import * as acorn from 'acorn';
-import * as walk from 'acorn-walk';
+import type * as ast from './js/ast';
+import { parse as parseJs } from './js/parser';
+import * as walk from './js/walk';
 
 export type StructuralSignal =
   | 'obfuscatorIdentifiers'
@@ -73,16 +74,16 @@ function shannonEntropy(text: string): number {
   return h;
 }
 
-function lineOf(node: acorn.Node): number {
+function lineOf(node: ast.Node): number {
   return node.loc?.start.line ?? 0;
 }
 
-function sampleOf(code: string, node: acorn.Node, max = 80): string {
+function sampleOf(code: string, node: ast.Node, max = 80): string {
   const s = code.slice(node.start, Math.min(node.end, node.start + max));
   return s.replace(/\s+/g, ' ') + (node.end - node.start > max ? '…' : '');
 }
 
-function parse(code: string): acorn.Program | undefined {
+function parse(code: string): ast.Program | undefined {
   const base = {
     ecmaVersion: 'latest' as const,
     allowHashBang: true,
@@ -92,10 +93,10 @@ function parse(code: string): acorn.Program | undefined {
     ranges: true,
   };
   try {
-    return acorn.parse(code, { ...base, sourceType: 'module', allowImportExportEverywhere: true });
+    return parseJs(code, { ...base, sourceType: 'module', allowImportExportEverywhere: true });
   } catch {
     try {
-      return acorn.parse(code, { ...base, sourceType: 'script' });
+      return parseJs(code, { ...base, sourceType: 'script' });
     } catch {
       return undefined;
     }
@@ -120,31 +121,31 @@ export function analyzeStructure(code: string): StructuralReport {
   if (!ast) return report;
   report.parsed = true;
 
-  const hit = (signal: StructuralSignal, node: acorn.Node, detail: string): void => {
+  const hit = (signal: StructuralSignal, node: ast.Node, detail: string): void => {
     report.hits.push({ signal, line: lineOf(node), sample: sampleOf(code, node), detail });
   };
 
   // --- identifier statistics
-  const obfuscatorNames = new Map<string, acorn.Node>();
+  const obfuscatorNames = new Map<string, ast.Node>();
   let identifierUses = 0;
   let singleLetterUses = 0;
   let decodes = false;
 
   // --- arrays
-  const hexEscapeArrays: acorn.Node[] = [];
-  const charCodeArrays: acorn.Node[] = [];
+  const hexEscapeArrays: ast.Node[] = [];
+  const charCodeArrays: ast.Node[] = [];
 
   // --- string-array rotator: x.push(x.shift())
-  const rotators: acorn.Node[] = [];
+  const rotators: ast.Node[] = [];
 
   // --- high-entropy strings
-  const entropyStrings: acorn.Node[] = [];
+  const entropyStrings: ast.Node[] = [];
 
   // walk.simple skips identifiers in binding positions (declarations, params);
   // walk.full visits every node, which is what identifier statistics need.
   walk.full(ast, (node) => {
     if (node.type !== 'Identifier') return;
-    const name = (node as acorn.Identifier).name;
+    const name = (node as ast.Identifier).name;
     identifierUses += 1;
     if (name.length === 1) singleLetterUses += 1;
     if (OBFUSCATOR_ID.test(name) && !obfuscatorNames.has(name)) obfuscatorNames.set(name, node);
@@ -152,14 +153,14 @@ export function analyzeStructure(code: string): StructuralReport {
 
   walk.simple(ast, {
     ArrayExpression(node) {
-      const els = (node as acorn.ArrayExpression).elements;
+      const els = (node as ast.ArrayExpression).elements;
       if (els.length < 3) return;
       let strings = 0;
       let escaped = 0;
       let smallInts = 0;
       for (const el of els) {
         if (!el || el.type !== 'Literal') continue;
-        const lit = el as acorn.Literal;
+        const lit = el as ast.Literal;
         if (typeof lit.value === 'string') {
           strings += 1;
           const raw = lit.raw ?? '';
@@ -180,41 +181,38 @@ export function analyzeStructure(code: string): StructuralReport {
       if (smallInts >= 16 && smallInts === els.length) charCodeArrays.push(node);
     },
     CallExpression(node) {
-      const call = node as acorn.CallExpression;
+      const call = node as ast.CallExpression;
       const callee = call.callee;
       if (callee.type === 'MemberExpression') {
-        const m = callee as acorn.MemberExpression;
+        const m = callee as ast.MemberExpression;
         const prop =
-          m.property.type === 'Identifier' ? (m.property as acorn.Identifier).name : undefined;
+          m.property.type === 'Identifier' ? (m.property as ast.Identifier).name : undefined;
         // arr.push(arr.shift())
         if (prop === 'push' && call.arguments.length === 1) {
           const arg = call.arguments[0];
           if (
             arg &&
             arg.type === 'CallExpression' &&
-            (arg as acorn.CallExpression).callee.type === 'MemberExpression'
+            (arg as ast.CallExpression).callee.type === 'MemberExpression'
           ) {
-            const inner = (arg as acorn.CallExpression).callee as acorn.MemberExpression;
+            const inner = (arg as ast.CallExpression).callee as ast.MemberExpression;
             const innerProp =
               inner.property.type === 'Identifier'
-                ? (inner.property as acorn.Identifier).name
+                ? (inner.property as ast.Identifier).name
                 : undefined;
             if (innerProp === 'shift' && sameObject(m.object, inner.object)) rotators.push(node);
           }
         }
-        const obj =
-          m.object.type === 'Identifier' ? (m.object as acorn.Identifier).name : undefined;
+        const obj = m.object.type === 'Identifier' ? (m.object as ast.Identifier).name : undefined;
         if (obj === 'String' && prop === 'fromCharCode') decodes = true;
         // String.fromCharCode.apply(null, codes) / .call(...)
         if ((prop === 'apply' || prop === 'call') && m.object.type === 'MemberExpression') {
-          const inner = m.object as acorn.MemberExpression;
+          const inner = m.object as ast.MemberExpression;
           const io =
-            inner.object.type === 'Identifier'
-              ? (inner.object as acorn.Identifier).name
-              : undefined;
+            inner.object.type === 'Identifier' ? (inner.object as ast.Identifier).name : undefined;
           const ip =
             inner.property.type === 'Identifier'
-              ? (inner.property as acorn.Identifier).name
+              ? (inner.property as ast.Identifier).name
               : undefined;
           if (io === 'String' && ip === 'fromCharCode') decodes = true;
         }
@@ -223,16 +221,16 @@ export function analyzeStructure(code: string): StructuralReport {
           if (
             enc &&
             enc.type === 'Literal' &&
-            /^(base64|hex)$/i.test(String((enc as acorn.Literal).value))
+            /^(base64|hex)$/i.test(String((enc as ast.Literal).value))
           )
             decodes = true;
         }
-      } else if (callee.type === 'Identifier' && (callee as acorn.Identifier).name === 'atob') {
+      } else if (callee.type === 'Identifier' && (callee as ast.Identifier).name === 'atob') {
         decodes = true;
       }
     },
     Literal(node) {
-      const v = (node as acorn.Literal).value;
+      const v = (node as ast.Literal).value;
       if (typeof v !== 'string' || v.length < 40) return;
       // skip things that are obviously URLs / paths / base64 data URIs with structure
       if (/^(https?:|\/|\.\/|data:)/.test(v)) return;
@@ -249,11 +247,11 @@ export function analyzeStructure(code: string): StructuralReport {
   const declared = new Set<string>();
   for (const st of body) {
     if (st.type === 'FunctionDeclaration' || st.type === 'ClassDeclaration') {
-      const id = (st as acorn.FunctionDeclaration | acorn.ClassDeclaration).id;
+      const id = (st as ast.FunctionDeclaration | ast.ClassDeclaration).id;
       if (id) declared.add(id.name);
     } else if (st.type === 'VariableDeclaration') {
-      for (const d of (st as acorn.VariableDeclaration).declarations) {
-        if (d.id.type === 'Identifier') declared.add((d.id as acorn.Identifier).name);
+      for (const d of (st as ast.VariableDeclaration).declarations) {
+        if (d.id.type === 'Identifier') declared.add((d.id as ast.Identifier).name);
       }
     }
   }
@@ -267,7 +265,7 @@ export function analyzeStructure(code: string): StructuralReport {
       .slice(exportsIndex + 1)
       .filter((st) => isTopLevelExecution(st, declared));
     if (executing.length > 0) {
-      const first = executing[0] as acorn.Node;
+      const first = executing[0] as ast.Node;
       hit(
         'codeAfterExports',
         first,
@@ -278,7 +276,7 @@ export function analyzeStructure(code: string): StructuralReport {
 
   // --- assemble
   if (obfuscatorNames.size >= 3) {
-    const first = [...obfuscatorNames.values()][0] as acorn.Node;
+    const first = [...obfuscatorNames.values()][0] as ast.Node;
     hit('obfuscatorIdentifiers', first, `${obfuscatorNames.size} distinct _0x identifiers`);
   }
   for (const n of hexEscapeArrays)
@@ -298,7 +296,7 @@ export function analyzeStructure(code: string): StructuralReport {
   if (entropyStrings.length > 0) {
     hit(
       'highEntropyStrings',
-      entropyStrings[0] as acorn.Node,
+      entropyStrings[0] as ast.Node,
       `${entropyStrings.length} string literal(s) with entropy > 4.8`
     );
   }
@@ -311,29 +309,29 @@ export function analyzeStructure(code: string): StructuralReport {
   return report;
 }
 
-function sameObject(a: acorn.Node, b: acorn.Node): boolean {
+function sameObject(a: ast.Node, b: ast.Node): boolean {
   if (a.type !== b.type) return false;
-  if (a.type === 'Identifier') return (a as acorn.Identifier).name === (b as acorn.Identifier).name;
+  if (a.type === 'Identifier') return (a as ast.Identifier).name === (b as ast.Identifier).name;
   if (a.type === 'MemberExpression') {
-    const x = a as acorn.MemberExpression;
-    const y = b as acorn.MemberExpression;
+    const x = a as ast.MemberExpression;
+    const y = b as ast.MemberExpression;
     return sameObject(x.object, y.object) && sameObject(x.property, y.property);
   }
   return false;
 }
 
-function isModuleExportsAssignment(st: acorn.Statement | acorn.ModuleDeclaration): boolean {
+function isModuleExportsAssignment(st: ast.Statement | ast.ModuleDeclaration): boolean {
   if (st.type !== 'ExpressionStatement') return false;
-  const e = (st as acorn.ExpressionStatement).expression;
+  const e = (st as ast.ExpressionStatement).expression;
   if (e.type !== 'AssignmentExpression') return false;
-  const left = (e as acorn.AssignmentExpression).left;
+  const left = (e as ast.AssignmentExpression).left;
   if (left.type !== 'MemberExpression') return false;
-  const m = left as acorn.MemberExpression;
+  const m = left as ast.MemberExpression;
   return (
     m.object.type === 'Identifier' &&
-    (m.object as acorn.Identifier).name === 'module' &&
+    (m.object as ast.Identifier).name === 'module' &&
     m.property.type === 'Identifier' &&
-    (m.property as acorn.Identifier).name === 'exports'
+    (m.property as ast.Identifier).name === 'exports'
   );
 }
 
@@ -344,30 +342,30 @@ function isModuleExportsAssignment(st: acorn.Statement | acorn.ModuleDeclaration
  * but exports wiring is exempt.
  */
 function isTopLevelExecution(
-  st: acorn.Statement | acorn.ModuleDeclaration,
+  st: ast.Statement | ast.ModuleDeclaration,
   declared: ReadonlySet<string>
 ): boolean {
   if (st.type === 'TryStatement') {
-    const block = (st as acorn.TryStatement).block;
+    const block = (st as ast.TryStatement).block;
     return block.body.some((inner) => isTopLevelExecution(inner, declared));
   }
   if (st.type !== 'ExpressionStatement') return false;
-  const e = (st as acorn.ExpressionStatement).expression;
+  const e = (st as ast.ExpressionStatement).expression;
   if (e.type === 'CallExpression' || e.type === 'AwaitExpression' || e.type === 'NewExpression') {
-    const call = e.type === 'AwaitExpression' ? (e as acorn.AwaitExpression).argument : e;
+    const call = e.type === 'AwaitExpression' ? (e as ast.AwaitExpression).argument : e;
     if (call.type !== 'CallExpression') return e.type === 'NewExpression';
-    const c = (call as acorn.CallExpression).callee;
+    const c = (call as ast.CallExpression).callee;
     // Object.defineProperty(exports, …) / Object.assign(module.exports, …) are wiring
     if (c.type === 'MemberExpression') {
-      const m = c as acorn.MemberExpression;
-      const obj = m.object.type === 'Identifier' ? (m.object as acorn.Identifier).name : '';
+      const m = c as ast.MemberExpression;
+      const obj = m.object.type === 'Identifier' ? (m.object as ast.Identifier).name : '';
       if (obj === 'Object') {
-        const first = (call as acorn.CallExpression).arguments[0];
+        const first = (call as ast.CallExpression).arguments[0];
         const target =
           first && first.type === 'MemberExpression'
-            ? rootName(first as acorn.MemberExpression)
+            ? rootName(first as ast.MemberExpression)
             : first && first.type === 'Identifier'
-              ? (first as acorn.Identifier).name
+              ? (first as ast.Identifier).name
               : '';
         if (target === 'module' || target === 'exports') return false;
       }
@@ -379,21 +377,18 @@ function isTopLevelExecution(
     // file. An appended payload does not: it is an IIFE or a call on literals /
     // require() results / globals.
     const callee = c;
-    const args = (call as acorn.CallExpression).arguments;
-    const refsLocal = (n: acorn.Node): boolean => {
+    const args = (call as ast.CallExpression).arguments;
+    const refsLocal = (n: ast.Node): boolean => {
       let found = false;
       walk.full(n, (node) => {
-        if (!found && node.type === 'Identifier' && declared.has((node as acorn.Identifier).name))
+        if (!found && node.type === 'Identifier' && declared.has((node as ast.Identifier).name))
           found = true;
       });
       return found;
     };
     if (callee.type !== 'FunctionExpression' && callee.type !== 'ArrowFunctionExpression') {
       if (args.some((a) => refsLocal(a))) return false;
-      if (
-        callee.type === 'MemberExpression' &&
-        refsLocal((callee as acorn.MemberExpression).object)
-      )
+      if (callee.type === 'MemberExpression' && refsLocal((callee as ast.MemberExpression).object))
         return false;
     }
     return true;
@@ -401,8 +396,8 @@ function isTopLevelExecution(
   return false;
 }
 
-function rootName(m: acorn.MemberExpression): string | undefined {
-  let cur: acorn.Node = m;
-  while (cur.type === 'MemberExpression') cur = (cur as acorn.MemberExpression).object;
-  return cur.type === 'Identifier' ? (cur as acorn.Identifier).name : undefined;
+function rootName(m: ast.MemberExpression): string | undefined {
+  let cur: ast.Node = m;
+  while (cur.type === 'MemberExpression') cur = (cur as ast.MemberExpression).object;
+  return cur.type === 'Identifier' ? (cur as ast.Identifier).name : undefined;
 }

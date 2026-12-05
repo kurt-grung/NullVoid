@@ -2,7 +2,7 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import * as https from 'https';
-import * as tar from 'tar';
+import { extractTarball } from './tarball';
 import { createLogger } from './logger';
 import { assertSafeTarballEntry, validatePackageName } from './pathSecurity';
 
@@ -143,9 +143,7 @@ export async function downloadPackageToTemp(
     fs.writeFileSync(tarballPath, tarball);
     // An unsafe entry is skipped, and the whole package is then refused.
     let unsafeEntry: Error | undefined;
-    await tar.extract({
-      file: tarballPath,
-      cwd: extractDir,
+    extractTarball(tarballPath, extractDir, {
       strip: 1,
       filter(entryPath) {
         try {

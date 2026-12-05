@@ -7,10 +7,10 @@
  * an unparsable range was treated as "vulnerable".
  */
 
-import semver from 'semver';
+import { compare, parseLoose, parseRange, satisfies } from '../semver';
 
 /**
- * Normalise the range syntaxes providers emit into something semver parses:
+ * Normalise the range syntaxes providers emit into something parseRange accepts:
  *   GHSA   ">= 1.0.0, < 1.2.6"      → ">=1.0.0 <1.2.6"
  *   npm    "<4.17.19"               → unchanged
  *   Snyk   "[1.0.0,2.0.0)" is not used by the npm feed; ">=1 <2" passes through
@@ -32,17 +32,17 @@ export function normalizeRange(range: string): string {
 export function versionInRange(version: string, range: string | undefined | null): boolean {
   if (!range || range.trim() === '' || range.trim() === '*') return true;
   if (range.trim() === '<0.0.0') return false;
-  const v = semver.valid(version) ?? semver.valid(semver.coerce(version));
+  const v = parseLoose(version);
   if (!v) return true;
-  const r = semver.validRange(normalizeRange(range), { includePrerelease: true });
+  const r = parseRange(normalizeRange(range));
   if (!r) return true;
-  return semver.satisfies(v, r, { includePrerelease: true });
+  return satisfies(v, r);
 }
 
-/** semver.compare with coercion; unparsable versions compare equal (0). */
+/** Compare with coercion; unparsable versions compare equal (0). */
 export function compareVersions(a: string, b: string): number {
-  const va = semver.valid(a) ?? semver.valid(semver.coerce(a));
-  const vb = semver.valid(b) ?? semver.valid(semver.coerce(b));
+  const va = parseLoose(a);
+  const vb = parseLoose(b);
   if (!va || !vb) return 0;
-  return semver.compare(va, vb);
+  return compare(va, vb);
 }

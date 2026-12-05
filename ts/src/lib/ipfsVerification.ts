@@ -8,7 +8,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import * as crypto from 'crypto';
-import axios from 'axios';
+import { getBuffer, postJson } from './http';
 
 // CIDv1 raw (0x55) sha2-256 (0x12): manual construction for CJS/ESM compatibility
 const RAW_CODEC = 0x55;
@@ -139,14 +139,11 @@ export async function publishToIPFS(
 
   try {
     const buffer = fs.readFileSync(path.resolve(tarballPath));
-    const res = await axios.post(pinUrl, buffer, {
+    const res = await postJson(pinUrl, buffer, {
       headers: {
         Authorization: `Bearer ${token}`,
         'Content-Type': 'application/octet-stream',
-        'Content-Length': buffer.length.toString(),
       },
-      maxBodyLength: Infinity,
-      maxContentLength: Infinity,
       timeout: 30000,
     });
 
@@ -174,12 +171,11 @@ export async function fetchFromIPFS(
   const url = `${gateway.replace(/\/$/, '')}/ipfs/${cid}`;
 
   try {
-    const res = await axios.get(url, {
-      responseType: 'arraybuffer',
+    const res = await getBuffer(url, {
       timeout: 60000,
       validateStatus: (s) => s === 200,
     });
-    return Buffer.from(res.data);
+    return res.data;
   } catch {
     return null;
   }

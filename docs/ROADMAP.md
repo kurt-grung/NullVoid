@@ -289,10 +289,10 @@ No fixed calendar dates — advance by **exit criteria** per phase.
 - **Error Handling**: Comprehensive error handling improvements
 - **Logging Enhancement**: Structured logging with different levels and formats
 
-### **Zero-Dependency Minimalism** *(planned; [#100](https://github.com/kurt-grung/NullVoid/issues/100))*
+### **Zero-Dependency Minimalism** *(in progress; [#100](https://github.com/kurt-grung/NullVoid/issues/100))*
 - **Built-ins First**: `fetch` instead of `axios`/`node-fetch`, `util.parseArgs` instead of `commander`
-- **Replace Small Deps**: Internal spinner, semver range parser, tar reader and JSON-only (or minimal YAML) config
-- **Keep the Parser**: `acorn`/`acorn-walk` stay, pinned exactly
+- **Replace Small Deps**: Internal spinner, semver range parser, tar reader and a minimal YAML subset parser for rules files
+- **Own Parser**: a JavaScript parser and AST walker in `ts/src/lib/js/` replace `acorn`/`acorn-walk`, matching their output
 - **CI Guard**: Fail on any new runtime dependency without sign-off; then review `@nullvoid/api` and the dashboard
 
 ### **Testing & Quality**

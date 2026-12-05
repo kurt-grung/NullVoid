@@ -5,7 +5,7 @@
  * Runs NLP pipeline: security keyword extraction, sentiment, suspicious phrase detection.
  */
 
-import axios from 'axios';
+import { getJson } from './http';
 
 export interface NlpConfig {
   ENABLED?: boolean;
@@ -105,7 +105,7 @@ export async function fetchPackageDocs(
   const timeout = config.TIMEOUT_MS ?? DEFAULT_NLP_CONFIG.TIMEOUT_MS;
   try {
     const url = `https://registry.npmjs.org/${encodeURIComponent(packageName)}`;
-    const res = await axios.get(url, {
+    const res = await getJson(url, {
       timeout,
       headers: { 'User-Agent': 'NullVoid-Security-Scanner/2.1.0' },
       validateStatus: (s) => s === 200,
@@ -187,7 +187,7 @@ export async function fetchGitHubIssues(
       headers['Authorization'] = `Bearer ${options.token}`;
     }
 
-    const res = await axios.get(`https://api.github.com/repos/${owner}/${repo}/issues`, {
+    const res = await getJson(`https://api.github.com/repos/${owner}/${repo}/issues`, {
       params: { state: 'all', per_page: Math.min(maxIssues, 100), sort: 'updated' },
       headers,
       timeout,

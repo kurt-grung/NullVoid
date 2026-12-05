@@ -22,6 +22,9 @@ bash .github/scripts/verify-unit-test-isolation.sh
 echo "==> verify security-scan self-scan parity"
 bash .github/scripts/verify-security-scan-parity.sh
 
+echo "==> verify CLI runtime dependencies"
+bash .github/scripts/verify-cli-dependencies.sh
+
 echo "==> verify railway deploy config"
 bash .github/scripts/verify-railway-config.sh
 

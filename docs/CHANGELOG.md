@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The CLI has no runtime dependencies (#100). `axios`, `node-fetch`, `commander`, `ora`, `semver`, `js-yaml` and `tar` are replaced by small built-in modules on top of Node's `fetch`, `util.parseArgs` and `zlib`; help text, error messages and exit codes are unchanged.
+- NullVoid parses JavaScript with its own parser and AST walker (`ts/src/lib/js/`) instead of `acorn` and `acorn-walk`. It produces the same ESTree output and applies the same early errors, so module/script detection and every AST-based signal behave as before; a unit test compares its output with acorn on the scanner's fixtures and about 150 edge cases, and it was checked node for node against acorn on about 10,500 real files and 300,000 mutated ones.
+- `redis` is no longer an optional dependency. To use `--enable-redis`, install it yourself (`npm install redis`).
+- Remote package scans no longer extract symlinks, hard links or device entries from tarballs.
+- CI fails when the CLI gains a runtime dependency or when `npm ls --omit=dev` for the CLI is not empty.
+
+### Fixed
+
+- `nullvoid scan <target>` now applies its own options; previously `-f`, `-o` and similar were taken by the root command and ignored, so `nullvoid scan -f text` printed JSON.
+
 ## [2.2.0] - 2026-12-05
 
 ### Security

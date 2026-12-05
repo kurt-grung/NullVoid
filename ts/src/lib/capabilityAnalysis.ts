@@ -26,8 +26,9 @@
  * reported as `dynamicModule`; a module name is never guessed from it.
  */
 
-import * as acorn from 'acorn';
-import * as walk from 'acorn-walk';
+import type * as ast from './js/ast';
+import { parse as parseJs } from './js/parser';
+import * as walk from './js/walk';
 import { createThreat } from '../types/core';
 import type { Threat, SeverityLevel } from '../types/core';
 
@@ -142,22 +143,22 @@ function moduleCapability(spec: string): Capability | undefined {
   return undefined;
 }
 
-function isIdentifier(node: acorn.Node, name: string): boolean {
-  return node.type === 'Identifier' && (node as acorn.Identifier).name === name;
+function isIdentifier(node: ast.Node, name: string): boolean {
+  return node.type === 'Identifier' && (node as ast.Identifier).name === name;
 }
 
-function memberName(node: acorn.Node): string | undefined {
+function memberName(node: ast.Node): string | undefined {
   if (node.type !== 'MemberExpression') return undefined;
-  const m = node as acorn.MemberExpression;
-  if (m.property.type === 'Identifier' && !m.computed) return (m.property as acorn.Identifier).name;
-  if (m.property.type === 'Literal') return String((m.property as acorn.Literal).value);
+  const m = node as ast.MemberExpression;
+  if (m.property.type === 'Identifier' && !m.computed) return (m.property as ast.Identifier).name;
+  if (m.property.type === 'Literal') return String((m.property as ast.Literal).value);
   return undefined;
 }
 
-function objectName(node: acorn.Node): string | undefined {
+function objectName(node: ast.Node): string | undefined {
   if (node.type !== 'MemberExpression') return undefined;
-  const o = (node as acorn.MemberExpression).object;
-  return o.type === 'Identifier' ? (o as acorn.Identifier).name : undefined;
+  const o = (node as ast.MemberExpression).object;
+  return o.type === 'Identifier' ? (o as ast.Identifier).name : undefined;
 }
 
 /**
@@ -171,9 +172,9 @@ export function analyzeCapabilities(content: string): CapabilityReport {
     parsed: false,
   };
 
-  let ast: acorn.Program;
+  let ast: ast.Program;
   try {
-    ast = acorn.parse(content, {
+    ast = parseJs(content, {
       ecmaVersion: 'latest',
       sourceType: 'module',
       allowHashBang: true,
@@ -184,7 +185,7 @@ export function analyzeCapabilities(content: string): CapabilityReport {
     });
   } catch {
     try {
-      ast = acorn.parse(content, {
+      ast = parseJs(content, {
         ecmaVersion: 'latest',
         sourceType: 'script',
         allowHashBang: true,
@@ -197,7 +198,7 @@ export function analyzeCapabilities(content: string): CapabilityReport {
   }
   report.parsed = true;
 
-  const add = (capability: Capability, via: string, node: acorn.Node): void => {
+  const add = (capability: Capability, via: string, node: ast.Node): void => {
     report.capabilities.add(capability);
     report.hits.push({ capability, via, line: node.loc?.start.line ?? 0 });
   };
@@ -205,7 +206,7 @@ export function analyzeCapabilities(content: string): CapabilityReport {
   /** Identifiers bound to a child_process import: const cp = require('child_process') */
   const execReceivers = new Set<string>(['child_process', 'cp', 'childProcess']);
 
-  const addModule = (spec: string, node: acorn.Node): void => {
+  const addModule = (spec: string, node: ast.Node): void => {
     const name = stripNodePrefix(spec);
     report.modules.add(name);
     const cap = moduleCapability(spec);
@@ -215,7 +216,7 @@ export function analyzeCapabilities(content: string): CapabilityReport {
 
   walk.simple(ast, {
     ImportDeclaration(node) {
-      const decl = node as acorn.ImportDeclaration;
+      const decl = node as ast.ImportDeclaration;
       const src = decl.source.value;
       if (typeof src === 'string') {
         addModule(src, node);
@@ -225,45 +226,41 @@ export function analyzeCapabilities(content: string): CapabilityReport {
       }
     },
     VariableDeclarator(node) {
-      const d = node as acorn.VariableDeclarator;
+      const d = node as ast.VariableDeclarator;
       const init = d.init;
       if (
         init &&
         init.type === 'CallExpression' &&
-        isIdentifier((init as acorn.CallExpression).callee, 'require') &&
+        isIdentifier((init as ast.CallExpression).callee, 'require') &&
         d.id.type === 'Identifier'
       ) {
-        const a = (init as acorn.CallExpression).arguments[0];
+        const a = (init as ast.CallExpression).arguments[0];
         if (
           a &&
           a.type === 'Literal' &&
-          stripNodePrefix(String((a as acorn.Literal).value)) === 'child_process'
+          stripNodePrefix(String((a as ast.Literal).value)) === 'child_process'
         ) {
-          execReceivers.add((d.id as acorn.Identifier).name);
+          execReceivers.add((d.id as ast.Identifier).name);
         }
       }
     },
     ImportExpression(node) {
-      const src = (node as acorn.ImportExpression).source;
-      if (src.type === 'Literal' && typeof (src as acorn.Literal).value === 'string') {
-        addModule((src as acorn.Literal).value as string, node);
+      const src = (node as ast.ImportExpression).source;
+      if (src.type === 'Literal' && typeof (src as ast.Literal).value === 'string') {
+        addModule((src as ast.Literal).value as string, node);
       } else {
         add('dynamicModule', 'import(<expr>)', node);
       }
     },
     CallExpression(node) {
-      const call = node as acorn.CallExpression;
+      const call = node as ast.CallExpression;
       const callee = call.callee;
       const first = call.arguments[0];
 
       // require(...)
       if (isIdentifier(callee, 'require')) {
-        if (
-          first &&
-          first.type === 'Literal' &&
-          typeof (first as acorn.Literal).value === 'string'
-        ) {
-          addModule((first as acorn.Literal).value as string, node);
+        if (first && first.type === 'Literal' && typeof (first as ast.Literal).value === 'string') {
+          addModule((first as ast.Literal).value as string, node);
         } else if (first) {
           add('dynamicModule', 'require(<expr>)', node);
         }
@@ -272,14 +269,14 @@ export function analyzeCapabilities(content: string): CapabilityReport {
 
       // eval(...) / new Function handled below / Function(...)
       if (isIdentifier(callee, 'eval') || isIdentifier(callee, 'Function')) {
-        add('exec', (callee as acorn.Identifier).name, node);
+        add('exec', (callee as ast.Identifier).name, node);
         if (first && first.type !== 'Literal')
-          add('evalDynamic', `${(callee as acorn.Identifier).name}(<expr>)`, node);
+          add('evalDynamic', `${(callee as ast.Identifier).name}(<expr>)`, node);
         return;
       }
 
       // process.env passed whole to a serialiser / enumerator / any call
-      const isBareEnv = (a: acorn.Node | undefined): boolean =>
+      const isBareEnv = (a: ast.Node | undefined): boolean =>
         !!a &&
         a.type === 'MemberExpression' &&
         objectName(a) === 'process' &&
@@ -289,7 +286,7 @@ export function analyzeCapabilities(content: string): CapabilityReport {
           callee.type === 'MemberExpression'
             ? `${objectName(callee) ?? '?'}.${memberName(callee) ?? '?'}`
             : callee.type === 'Identifier'
-              ? (callee as acorn.Identifier).name
+              ? (callee as ast.Identifier).name
               : 'call';
         add('envDump', `${who}(process.env)`, node);
       }
@@ -318,9 +315,9 @@ export function analyzeCapabilities(content: string): CapabilityReport {
         // String.fromCharCode.apply(null, codes) / .call(...)
         if (
           (prop === 'apply' || prop === 'call') &&
-          (callee as acorn.MemberExpression).object.type === 'MemberExpression' &&
-          objectName((callee as acorn.MemberExpression).object) === 'String' &&
-          memberName((callee as acorn.MemberExpression).object) === 'fromCharCode'
+          (callee as ast.MemberExpression).object.type === 'MemberExpression' &&
+          objectName((callee as ast.MemberExpression).object) === 'String' &&
+          memberName((callee as ast.MemberExpression).object) === 'fromCharCode'
         ) {
           add('decode', `String.fromCharCode.${prop}`, node);
         }
@@ -341,9 +338,9 @@ export function analyzeCapabilities(content: string): CapabilityReport {
           if (
             enc &&
             enc.type === 'Literal' &&
-            /^(base64|hex)$/i.test(String((enc as acorn.Literal).value))
+            /^(base64|hex)$/i.test(String((enc as ast.Literal).value))
           ) {
-            add('decode', `Buffer.from(…,'${(enc as acorn.Literal).value}')`, node);
+            add('decode', `Buffer.from(…,'${(enc as ast.Literal).value}')`, node);
           }
         }
         if (obj === 'process' && prop === 'binding') add('dynamicModule', 'process.binding', node);
@@ -351,7 +348,7 @@ export function analyzeCapabilities(content: string): CapabilityReport {
       }
     },
     NewExpression(node) {
-      const n = node as acorn.NewExpression;
+      const n = node as ast.NewExpression;
       if (isIdentifier(n.callee, 'Function')) {
         add('exec', 'new Function', node);
         if (n.arguments.some((a) => a.type !== 'Literal'))
@@ -367,13 +364,13 @@ export function analyzeCapabilities(content: string): CapabilityReport {
     },
     Property(node) {
       // { env: process.env } — the whole environment packed into an object
-      const v = (node as acorn.Property).value;
+      const v = (node as ast.Property).value;
       if (v.type === 'MemberExpression' && objectName(v) === 'process' && memberName(v) === 'env') {
         add('envDump', '{ …: process.env }', node);
       }
     },
     SpreadElement(node) {
-      const arg = (node as acorn.SpreadElement).argument;
+      const arg = (node as ast.SpreadElement).argument;
       if (
         arg.type === 'MemberExpression' &&
         objectName(arg) === 'process' &&
@@ -383,7 +380,7 @@ export function analyzeCapabilities(content: string): CapabilityReport {
       }
     },
     Literal(node) {
-      const v = (node as acorn.Literal).value;
+      const v = (node as ast.Literal).value;
       if (typeof v !== 'string' || v.length < 4 || v.length > 200) return;
       for (const re of CREDENTIAL_PATTERNS) {
         if (re.test(v)) {
@@ -393,7 +390,7 @@ export function analyzeCapabilities(content: string): CapabilityReport {
       }
     },
     TemplateLiteral(node) {
-      const raw = (node as acorn.TemplateLiteral).quasis.map((q) => q.value.cooked ?? '').join('');
+      const raw = (node as ast.TemplateLiteral).quasis.map((q) => q.value.cooked ?? '').join('');
       if (raw.length < 4) return;
       for (const re of CREDENTIAL_PATTERNS) {
         if (re.test(raw)) {
