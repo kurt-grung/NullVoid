@@ -1,6 +1,11 @@
 /**
  * GitHub Security Advisories (GHSA) IoC Provider
- * Integration with GitHub's Security Advisories GraphQL API
+ * Integration with the GitHub Advisory Database REST API (GET /advisories)
+ *
+ * The REST endpoint works without a token (60 requests/hour per IP); set
+ * GITHUB_TOKEN or NULLVOID_GITHUB_TOKEN for 5,000/hour. It replaced a GraphQL
+ * query that GitHub stopped accepting (`securityAdvisories` no longer takes
+ * `package`/`ecosystem`) and that always failed with 403 without a token.
  */
 
 import type {
@@ -17,58 +22,43 @@ import { providerFetch } from './providerHttpClient';
 import { versionInRange } from './versionRange';
 
 /**
- * GHSA GraphQL response types
+ * One global security advisory from GET https://api.github.com/advisories
  */
-interface GHSAVulnerability {
-  ghsaId: string;
+export interface GHSARestAdvisory {
+  ghsa_id: string;
+  cve_id: string | null;
+  html_url: string;
   summary: string;
-  description: string;
-  severity: 'CRITICAL' | 'HIGH' | 'MODERATE' | 'LOW';
-  identifiers: Array<{
-    type: string;
-    value: string;
-  }>;
-  publishedAt: string;
-  updatedAt: string;
-  permalink: string;
-  cvss?: {
-    score: number;
-    vectorString: string;
-  };
-  cwes?: {
-    nodes: Array<{
-      cweId: string;
-      name: string;
-    }>;
-  };
-  vulnerabilities: {
-    nodes: Array<{
-      package: {
-        name: string;
-        ecosystem: string;
-      };
-      vulnerableVersionRange: string;
-      firstPatchedVersion?: {
-        identifier: string;
-      };
-    }>;
-  };
+  description: string | null;
+  type?: string;
+  severity: 'critical' | 'high' | 'medium' | 'low' | 'unknown';
+  identifiers?: Array<{ type: string; value: string }>;
+  references?: string[];
+  published_at: string;
+  updated_at: string;
+  withdrawn_at: string | null;
+  vulnerabilities: Array<{
+    package: { ecosystem: string; name: string | null } | null;
+    vulnerable_version_range: string | null;
+    first_patched_version: string | null;
+  }> | null;
+  cvss?: { vector_string: string | null; score: number | null } | null;
+  cvss_severities?: {
+    cvss_v3?: { vector_string: string | null; score: number | null } | null;
+    cvss_v4?: { vector_string: string | null; score: number | null } | null;
+  } | null;
+  cwes?: Array<{ cwe_id: string; name: string }> | null;
 }
 
-interface GHSAGraphQLResponse {
-  data?: {
-    securityAdvisories?: {
-      nodes: GHSAVulnerability[];
-      pageInfo?: {
-        hasNextPage: boolean;
-        endCursor?: string;
-      };
-    };
-  };
-  errors?: Array<{
-    message: string;
-    type?: string;
-  }>;
+const API_URL = 'https://api.github.com/advisories';
+const PER_PAGE = 100;
+
+/** Rate-limit warnings are printed once per process, not once per package. */
+let rateLimitWarned = false;
+
+/** Test hook: allow the one-time warning to fire again. */
+export function resetGHSAWarnings(): void {
+  rateLimitWarned = false;
 }
 
 /**
@@ -77,7 +67,6 @@ interface GHSAGraphQLResponse {
 export class GHSAProvider implements IoCProvider {
   readonly name = 'ghsa' as const;
   readonly config: IoCProviderConfig;
-  private readonly graphqlUrl = 'https://api.github.com/graphql';
 
   constructor(config: IoCProviderConfig) {
     this.config = config;
@@ -87,7 +76,7 @@ export class GHSAProvider implements IoCProvider {
    * Check if provider is available
    */
   isAvailable(): boolean {
-    // GHSA API can work without auth for public data, but rate limits are lower
+    // The advisory REST API is public; a token only raises the rate limit.
     return this.config.enabled;
   }
 
@@ -96,22 +85,11 @@ export class GHSAProvider implements IoCProvider {
    */
   async getHealth(): Promise<{ healthy: boolean; message?: string }> {
     try {
-      const query = `
-        query {
-          rateLimit {
-            remaining
-            resetAt
-          }
-        }
-      `;
-
-      const response = await this.makeGraphQLRequest(query);
-
-      if (response.data) {
+      const response = await this.get(`${API_URL}?ecosystem=npm&per_page=1`);
+      if (response.ok) {
         return { healthy: true };
-      } else {
-        return { healthy: false, message: 'GraphQL API error' };
       }
+      return { healthy: false, message: await this.describeFailure(response) };
     } catch (error) {
       return {
         healthy: false,
@@ -125,277 +103,195 @@ export class GHSAProvider implements IoCProvider {
    */
   async query(options: IoCQueryOptions): Promise<IoCResponse> {
     const startTime = Date.now();
+    const metadata = (error?: string): IoCResponse['metadata'] => ({
+      provider: this.name,
+      timestamp: Date.now(),
+      responseTime: Date.now() - startTime,
+      fromCache: false,
+      ...(error ? { error } : {}),
+    });
 
     if (!this.isAvailable()) {
-      return {
-        results: [],
-        metadata: {
-          provider: this.name,
-          timestamp: Date.now(),
-          responseTime: Date.now() - startTime,
-          fromCache: false,
-          error: 'Provider not enabled',
-        },
-      };
+      return { results: [], metadata: metadata('Provider not enabled') };
     }
 
     try {
-      // GraphQL query for security advisories
-      const query = `
-        query($packageName: String!, $first: Int!) {
-          securityAdvisories(
-            package: $packageName
-            ecosystem: NPM
-            first: $first
-            orderBy: {field: UPDATED_AT, direction: DESC}
-          ) {
-            nodes {
-              ghsaId
-              summary
-              description
-              severity
-              identifiers {
-                type
-                value
-              }
-              publishedAt
-              updatedAt
-              permalink
-              cvss {
-                score
-                vectorString
-              }
-              cwes {
-                nodes {
-                  cweId
-                  name
-                }
-              }
-              vulnerabilities(first: 100) {
-                nodes {
-                  package {
-                    name
-                    ecosystem
-                  }
-                  vulnerableVersionRange
-                  firstPatchedVersion {
-                    identifier
-                  }
-                }
-              }
-            }
-            pageInfo {
-              hasNextPage
-              endCursor
-            }
-          }
-        }
-      `;
+      // `affects=name@version` makes GitHub return only advisories whose
+      // vulnerable range includes that version; `affects=name` returns all.
+      const affects = options.version
+        ? `${options.packageName}@${options.version}`
+        : options.packageName;
+      const perPage = Math.min(options.maxResults || PER_PAGE, PER_PAGE);
+      const url =
+        `${API_URL}?ecosystem=npm&affects=${encodeURIComponent(affects)}` + `&per_page=${perPage}`;
 
-      const variables = {
-        packageName: options.packageName,
-        first: options.maxResults || 50,
-      };
-
-      const response = await this.makeGraphQLRequest(query, variables);
-
-      if (response.errors) {
-        throw new Error(`GraphQL errors: ${response.errors.map((e) => e.message).join(', ')}`);
+      const response = await this.get(url);
+      if (!response.ok) {
+        throw new Error(await this.describeFailure(response));
       }
 
-      const advisories = response.data?.securityAdvisories?.nodes || [];
+      const body = (await response.json()) as unknown;
+      const advisories = Array.isArray(body) ? (body as GHSARestAdvisory[]) : [];
 
-      // Filter by version if specified
-      let filteredAdvisories = advisories;
-      if (options.version) {
-        filteredAdvisories = this.filterByVersion(advisories, options.version);
-      }
-
-      // Convert to IoCResult format
-      const results: IoCResult[] = filteredAdvisories.flatMap((advisory) =>
-        this.convertToIoCResults(advisory, options.packageName, options.version)
-      );
+      const results = advisories
+        .filter((advisory) => !advisory.withdrawn_at)
+        .flatMap((advisory) =>
+          this.convertToIoCResults(advisory, options.packageName, options.version)
+        );
 
       return {
-        results,
-        metadata: {
-          provider: this.name,
-          timestamp: Date.now(),
-          responseTime: Date.now() - startTime,
-          fromCache: false,
-        },
+        results: options.maxResults ? results.slice(0, options.maxResults) : results,
+        metadata: metadata(),
       };
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : String(error);
-      const isRateLimitError =
-        errorMessage.includes('403') ||
-        errorMessage.includes('rate limit') ||
-        errorMessage.includes('Rate limit');
-
-      // Log rate limit errors at debug level to reduce noise
-      if (isRateLimitError) {
+      if (/rate limit/i.test(errorMessage)) {
         logger.debug(`Rate limit hit for GHSA:${options.packageName}`, { error: errorMessage });
       } else {
         logger.error(`Error querying GHSA for ${options.packageName}`, { error: errorMessage });
       }
-
-      return {
-        results: [],
-        metadata: {
-          provider: this.name,
-          timestamp: Date.now(),
-          responseTime: Date.now() - startTime,
-          fromCache: false,
-          error: errorMessage,
-        },
-      };
+      return { results: [], metadata: metadata(errorMessage) };
     }
   }
 
-  /**
-   * Make GraphQL request to GitHub API
-   */
-  private async makeGraphQLRequest(
-    query: string,
-    variables?: Record<string, unknown>
-  ): Promise<GHSAGraphQLResponse> {
+  private get(url: string): ReturnType<typeof providerFetch> {
     const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28',
     };
-
-    // Add auth token if available
     if (this.config.apiKey) {
       headers['Authorization'] = `Bearer ${this.config.apiKey}`;
     }
+    return providerFetch(url, { headers, timeout: this.config.timeout });
+  }
 
-    const response = await providerFetch(this.graphqlUrl, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({
-        query,
-        variables: variables || {},
-      }),
-      timeout: this.config.timeout,
-    });
-
-    if (!response.ok) {
-      // Handle rate limit errors specifically
-      if (response.status === 403) {
-        throw new Error(`GitHub API returned status 403: rate limit exceeded`);
-      }
-      throw new Error(`GitHub API returned status ${response.status}: ${response.statusText}`);
+  /**
+   * Turn a non-2xx response into an error message, warning once per process
+   * when the cause is GitHub's rate limit so a scan does not silently lose
+   * GHSA coverage.
+   */
+  private async describeFailure(
+    response: Awaited<ReturnType<typeof providerFetch>>
+  ): Promise<string> {
+    let detail = '';
+    try {
+      const body = (await response.json()) as { message?: unknown } | null;
+      if (body && typeof body.message === 'string') detail = body.message;
+    } catch {
+      // Body was not JSON; fall back to the status line.
     }
 
-    return (await response.json()) as GHSAGraphQLResponse;
+    const remaining = response.headers?.get?.('x-ratelimit-remaining');
+    const rateLimited =
+      response.status === 429 ||
+      (response.status === 403 && (remaining === '0' || /rate limit/i.test(detail)));
+
+    if (rateLimited) {
+      if (!rateLimitWarned) {
+        rateLimitWarned = true;
+        logger.warn(
+          this.config.apiKey
+            ? 'GitHub advisory API rate limit reached; GHSA results are missing for the rest of this scan.'
+            : 'GitHub advisory API rate limit reached (60 requests/hour without a token); ' +
+                'GHSA results are missing for the rest of this scan. Set GITHUB_TOKEN for 5,000/hour.'
+        );
+      }
+      return `GitHub API returned status ${response.status}: rate limit exceeded`;
+    }
+
+    return `GitHub API returned status ${response.status}: ${detail || response.statusText}`;
   }
 
   /**
-   * Filter advisories by version
-   */
-  private filterByVersion(advisories: GHSAVulnerability[], version: string): GHSAVulnerability[] {
-    return advisories.filter((advisory) => {
-      // Check if any vulnerability node matches the package and version
-      return advisory.vulnerabilities.nodes.some((vuln) => {
-        if (vuln.package.name !== advisory.vulnerabilities.nodes[0]?.package.name) {
-          return false;
-        }
-
-        // Check if version is in vulnerable range
-        if (vuln.vulnerableVersionRange) {
-          return versionInRange(version, vuln.vulnerableVersionRange);
-        }
-        return true;
-      });
-    });
-  }
-
-  /**
-   * Convert GHSA advisory to IoCResults (one per vulnerability node)
+   * Convert one advisory to IoCResults: one per affected range of the queried
+   * package that includes the version (an advisory often lists sibling
+   * packages too, e.g. lodash-es next to lodash).
    */
   private convertToIoCResults(
-    advisory: GHSAVulnerability,
-    _packageName: string,
+    advisory: GHSARestAdvisory,
+    packageName: string,
     version?: string
   ): IoCResult[] {
-    const results: IoCResult[] = [];
-
-    // Map GHSA severity to our severity levels
     const severityMap: Record<string, VulnerabilitySeverity> = {
-      CRITICAL: 'CRITICAL',
-      HIGH: 'HIGH',
-      MODERATE: 'MEDIUM',
-      LOW: 'LOW',
+      critical: 'CRITICAL',
+      high: 'HIGH',
+      medium: 'MEDIUM',
+      moderate: 'MEDIUM',
+      low: 'LOW',
     };
-
     const severity = severityMap[advisory.severity] || 'MEDIUM';
 
-    // Extract CVE IDs
-    const cveIds = advisory.identifiers.filter((id) => id.type === 'CVE').map((id) => id.value);
+    const cveIds = [
+      ...new Set(
+        [
+          advisory.cve_id,
+          ...(advisory.identifiers ?? []).filter((i) => i.type === 'CVE').map((i) => i.value),
+        ].filter((id): id is string => Boolean(id))
+      ),
+    ];
+    const vulnerabilityId = cveIds[0] || advisory.ghsa_id;
 
-    const vulnerabilityId = cveIds[0] || advisory.ghsaId;
+    const references = [
+      ...new Set([
+        advisory.html_url,
+        ...cveIds.map((cve) => `https://nvd.nist.gov/vuln/detail/${cve}`),
+        ...(advisory.references ?? []),
+      ]),
+    ].filter(Boolean);
 
-    // Build references
-    const references: string[] = [advisory.permalink];
+    const rawCvss = advisory.cvss_severities?.cvss_v3?.score
+      ? { ...advisory.cvss_severities.cvss_v3, version: '3.1' }
+      : advisory.cvss_severities?.cvss_v4?.score
+        ? { ...advisory.cvss_severities.cvss_v4, version: '4.0' }
+        : advisory.cvss?.score
+          ? { ...advisory.cvss, version: '3.1' }
+          : undefined;
+    const cvss =
+      rawCvss && rawCvss.score && rawCvss.vector_string
+        ? { version: rawCvss.version, baseScore: rawCvss.score, vector: rawCvss.vector_string }
+        : undefined;
 
-    if (cveIds.length > 0) {
-      cveIds.forEach((cve) => {
-        references.push(`https://cve.mitre.org/cgi-bin/cvename.cgi?name=${cve}`);
-        references.push(`https://nvd.nist.gov/vuln/detail/${cve}`);
-      });
-    }
-
-    // Build CVSS score if available
-    const cvss = advisory.cvss
+    const description = advisory.description || advisory.summary;
+    const cve: CVEInfo | undefined = cveIds[0]
       ? {
-          version: '3.1',
-          baseScore: advisory.cvss.score,
-          vector: advisory.cvss.vectorString,
+          id: cveIds[0],
+          description,
+          publishedDate: advisory.published_at,
+          modifiedDate: advisory.updated_at,
+          ...(cvss ? { cvss } : {}),
+          references,
         }
       : undefined;
 
-    // Build CVE info if available
-    const cve: CVEInfo | undefined =
-      cveIds.length > 0
-        ? {
-            id: cveIds[0] || '',
-            description: advisory.description,
-            publishedDate: advisory.publishedAt,
-            modifiedDate: advisory.updatedAt,
-            ...(cvss ? { cvss } : {}),
-            references,
-          }
-        : undefined;
-
-    // Create one result per vulnerability node (package version)
-    for (const vuln of advisory.vulnerabilities.nodes) {
-      if (vuln.package.ecosystem !== 'NPM') continue;
-
-      const fixedVersions = vuln.firstPatchedVersion
-        ? [vuln.firstPatchedVersion.identifier]
-        : undefined;
+    const results: IoCResult[] = [];
+    for (const vuln of advisory.vulnerabilities ?? []) {
+      if (vuln.package?.ecosystem?.toLowerCase() !== 'npm') continue;
+      if (vuln.package.name !== packageName) continue;
+      const range = vuln.vulnerable_version_range ?? '';
+      if (version && range && !versionInRange(version, range)) continue;
 
       results.push({
-        packageName: vuln.package.name,
+        packageName,
         version: version || 'unknown',
         vulnerabilityId,
         title: advisory.summary,
-        description: advisory.description,
+        description,
         severity,
         ...(cvss ? { cvss } : {}),
         ...(cve ? { cve } : {}),
-        affectedVersions: vuln.vulnerableVersionRange,
-        ...(fixedVersions ? { fixedVersions } : {}),
+        affectedVersions: range,
+        ...(vuln.first_patched_version ? { fixedVersions: [vuln.first_patched_version] } : {}),
         source: this.name,
         providerData: {
-          ghsaId: advisory.ghsaId,
-          cwes: advisory.cwes?.nodes.map((cwe) => cwe.cweId),
+          ghsaId: advisory.ghsa_id,
+          reviewed: advisory.type === 'reviewed',
+          cwes: (advisory.cwes ?? []).map((cwe) => cwe.cwe_id),
         },
-        publishedDate: advisory.publishedAt,
-        modifiedDate: advisory.updatedAt,
+        publishedDate: advisory.published_at,
+        modifiedDate: advisory.updated_at,
         references,
       });
     }
-
     return results;
   }
 }
@@ -404,10 +300,10 @@ export class GHSAProvider implements IoCProvider {
  * Default GHSA provider configuration
  */
 export const defaultGHSAConfig: IoCProviderConfig = {
-  enabled: true, // GHSA API is public, but auth token increases rate limits
+  enabled: true, // the advisory REST API is public; a token raises the rate limit
   rateLimit: 60, // 60 requests per hour without auth, 5000/hour with auth
   cacheTTL: 60 * 60 * 1000, // 1 hour
-  timeout: 15000, // 15 seconds (GraphQL can be slower)
+  timeout: 15000, // 15 seconds
   maxRetries: 3,
   retryDelay: 1000, // 1 second
 };
@@ -416,7 +312,8 @@ export const defaultGHSAConfig: IoCProviderConfig = {
  * Create GHSA provider factory
  */
 export function createGHSAProvider(config: Partial<IoCProviderConfig> = {}): IoCProvider {
-  const apiKey = config.apiKey || process.env['GITHUB_TOKEN'];
+  const apiKey =
+    config.apiKey || process.env['GITHUB_TOKEN'] || process.env['NULLVOID_GITHUB_TOKEN'];
   const finalConfig: IoCProviderConfig = {
     ...defaultGHSAConfig,
     ...config,

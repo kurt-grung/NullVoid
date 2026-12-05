@@ -1,0 +1,248 @@
+{
+  "_note": "GET api.github.com/advisories?ecosystem=npm&affects=lodash@4.17.15, recorded 2026-12-05 and trimmed (descriptions shortened, references cut to 3)",
+  "body": [
+    {
+      "ghsa_id": "GHSA-r5fr-rjxr-66jc",
+      "cve_id": "CVE-2026-4800",
+      "html_url": "https://github.com/advisories/GHSA-r5fr-rjxr-66jc",
+      "summary": "lodash vulnerable to Code Injection via `_.template` imports key names",
+      "description": "### Impact\n\nThe fix for [CVE-2021-23337](https://github.com/advisories/GHSA-35jh-r3h4-6jhm) added validation for the `variable` option in `_.template` but did not apply the same validation to `options",
+      "type": "reviewed",
+      "severity": "high",
+      "identifiers": [
+        {
+          "value": "GHSA-r5fr-rjxr-66jc",
+          "type": "GHSA"
+        },
+        {
+          "value": "CVE-2026-4800",
+          "type": "CVE"
+        }
+      ],
+      "references": [
+        "https://github.com/lodash/lodash/security/advisories/GHSA-r5fr-rjxr-66jc",
+        "https://nvd.nist.gov/vuln/detail/CVE-2026-4800",
+        "https://github.com/lodash/lodash/commit/3469357cff396a26c363f8c1b5a91dde28ba4b1c"
+      ],
+      "published_at": "2026-04-01T23:51:12Z",
+      "updated_at": "2026-04-01T23:51:13Z",
+      "withdrawn_at": null,
+      "vulnerabilities": [
+        {
+          "package": {
+            "ecosystem": "npm",
+            "name": "lodash"
+          },
+          "vulnerable_version_range": ">= 4.0.0, <= 4.17.23",
+          "first_patched_version": "4.18.0"
+        },
+        {
+          "package": {
+            "ecosystem": "npm",
+            "name": "lodash-es"
+          },
+          "vulnerable_version_range": ">= 4.0.0, <= 4.17.23",
+          "first_patched_version": "4.18.0"
+        },
+        {
+          "package": {
+            "ecosystem": "npm",
+            "name": "lodash-amd"
+          },
+          "vulnerable_version_range": ">= 4.0.0, <= 4.17.23",
+          "first_patched_version": "4.18.0"
+        },
+        {
+          "package": {
+            "ecosystem": "npm",
+            "name": "lodash.template"
+          },
+          "vulnerable_version_range": ">= 4.0.0, < 4.18.0",
+          "first_patched_version": "4.18.0"
+        }
+      ],
+      "cvss_severities": {
+        "cvss_v3": {
+          "vector_string": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "score": 8.1
+        },
+        "cvss_v4": {
+          "vector_string": null,
+          "score": 0.0
+        }
+      },
+      "cwes": [
+        {
+          "cwe_id": "CWE-94",
+          "name": "Improper Control of Generation of Code"
+        }
+      ]
+    },
+    {
+      "ghsa_id": "GHSA-8p5q-j9m2-g8wr",
+      "cve_id": "CVE-2021-41720",
+      "html_url": "https://github.com/advisories/GHSA-8p5q-j9m2-g8wr",
+      "summary": "Withdrawn: Arbitrary code execution in lodash",
+      "description": "# Withdrawn\n\nGitHub has chosen to publish this CVE as a withdrawn advisory due to it not being a security issue. See [this issue](https://github.com/lodash/lodash/issues/5261) for more details.\n\n# CVE",
+      "type": "unreviewed",
+      "severity": "low",
+      "identifiers": [
+        {
+          "value": "GHSA-8p5q-j9m2-g8wr",
+          "type": "GHSA"
+        },
+        {
+          "value": "CVE-2021-41720",
+          "type": "CVE"
+        }
+      ],
+      "references": [
+        "https://nvd.nist.gov/vuln/detail/CVE-2021-23337",
+        "https://nvd.nist.gov/vuln/detail/CVE-2021-41720",
+        "https://github.com/lodash/lodash/issues/5261"
+      ],
+      "published_at": "2021-12-03T20:37:32Z",
+      "updated_at": "2023-02-01T05:06:10Z",
+      "withdrawn_at": "2021-10-01T22:04:28Z",
+      "vulnerabilities": [
+        {
+          "package": {
+            "ecosystem": "npm",
+            "name": "lodash"
+          },
+          "vulnerable_version_range": "<= 4.17.21",
+          "first_patched_version": null
+        }
+      ],
+      "cvss_severities": {
+        "cvss_v3": {
+          "vector_string": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+          "score": 9.8
+        },
+        "cvss_v4": {
+          "vector_string": null,
+          "score": 0.0
+        }
+      },
+      "cwes": [
+        {
+          "cwe_id": "CWE-77",
+          "name": "Improper Neutralization of Special Elements used in a Command"
+        }
+      ]
+    },
+    {
+      "ghsa_id": "GHSA-p6mc-m468-83gw",
+      "cve_id": "CVE-2020-8203",
+      "html_url": "https://github.com/advisories/GHSA-p6mc-m468-83gw",
+      "summary": "Prototype Pollution in lodash",
+      "description": "Versions of lodash prior to 4.17.19 are vulnerable to Prototype Pollution. The functions `pick`, `set`, `setWith`, `update`, `updateWith`, and `zipObjectDeep` allow a malicious user to modify the prot",
+      "type": "reviewed",
+      "severity": "high",
+      "identifiers": [
+        {
+          "value": "GHSA-p6mc-m468-83gw",
+          "type": "GHSA"
+        },
+        {
+          "value": "CVE-2020-8203",
+          "type": "CVE"
+        }
+      ],
+      "references": [
+        "https://github.com/lodash/lodash/issues/4744",
+        "https://github.com/lodash/lodash/commit/c84fe82760fb2d3e03a63379b297a1cc1a2fce12",
+        "https://nvd.nist.gov/vuln/detail/CVE-2020-8203"
+      ],
+      "published_at": "2020-07-15T19:15:48Z",
+      "updated_at": "2025-08-12T21:43:40Z",
+      "withdrawn_at": null,
+      "vulnerabilities": [
+        {
+          "package": {
+            "ecosystem": "npm",
+            "name": "lodash"
+          },
+          "vulnerable_version_range": ">= 3.7.0, < 4.17.19",
+          "first_patched_version": "4.17.19"
+        },
+        {
+          "package": {
+            "ecosystem": "npm",
+            "name": "lodash-es"
+          },
+          "vulnerable_version_range": ">= 3.7.0, < 4.17.20",
+          "first_patched_version": "4.17.20"
+        },
+        {
+          "package": {
+            "ecosystem": "npm",
+            "name": "lodash.pick"
+          },
+          "vulnerable_version_range": ">= 4.0.0, <= 4.4.0",
+          "first_patched_version": null
+        },
+        {
+          "package": {
+            "ecosystem": "npm",
+            "name": "lodash.set"
+          },
+          "vulnerable_version_range": ">= 3.7.0, <= 4.3.2",
+          "first_patched_version": null
+        },
+        {
+          "package": {
+            "ecosystem": "npm",
+            "name": "lodash.setwith"
+          },
+          "vulnerable_version_range": "<= 4.3.2",
+          "first_patched_version": null
+        },
+        {
+          "package": {
+            "ecosystem": "npm",
+            "name": "lodash.update"
+          },
+          "vulnerable_version_range": "<= 4.10.2",
+          "first_patched_version": null
+        },
+        {
+          "package": {
+            "ecosystem": "npm",
+            "name": "lodash.updatewith"
+          },
+          "vulnerable_version_range": "<= 4.10.2",
+          "first_patched_version": null
+        },
+        {
+          "package": {
+            "ecosystem": "rubygems",
+            "name": "lodash-rails"
+          },
+          "vulnerable_version_range": ">= 3.7.0, < 4.17.19",
+          "first_patched_version": "4.17.19"
+        }
+      ],
+      "cvss_severities": {
+        "cvss_v3": {
+          "vector_string": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:H/A:H",
+          "score": 7.4
+        },
+        "cvss_v4": {
+          "vector_string": null,
+          "score": 0.0
+        }
+      },
+      "cwes": [
+        {
+          "cwe_id": "CWE-770",
+          "name": "Allocation of Resources Without Limits or Throttling"
+        },
+        {
+          "cwe_id": "CWE-1321",
+          "name": "Improperly Controlled Modification of Object Prototype Attributes"
+        }
+      ]
+    }
+  ]
+}

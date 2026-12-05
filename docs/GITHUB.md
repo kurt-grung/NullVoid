@@ -6,16 +6,16 @@ NullVoid is a static scanner for malicious code in npm packages and Node.js proj
 
 ## 1. Live advisory lookups (GitHub Security Advisories)
 
-For every declared dependency, NullVoid queries the [GitHub Advisory Database](https://github.com/advisories) through the GraphQL API (`https://api.github.com/graphql`). It asks for npm-ecosystem advisories affecting the package, then checks the installed version against each advisory's `vulnerableVersionRange` so only advisories that actually apply are reported.
+For every declared dependency, NullVoid queries the [GitHub Advisory Database](https://github.com/advisories) through the REST API (`GET https://api.github.com/advisories?ecosystem=npm&affects=<name>@<version>`). GitHub returns the npm advisories whose vulnerable range includes that version; NullVoid checks the range again locally, skips withdrawn advisories, and reports only the entries for the package itself (an advisory often also lists sibling packages such as `lodash-es`).
 
 Each matching advisory becomes a finding carrying:
 
 - the GHSA ID and permalink, plus any CVE identifiers
-- GitHub's severity (CRITICAL / HIGH / MODERATE / LOW) and CVSS score
+- GitHub's severity (critical / high / medium / low) and CVSS score
 - CWE classifications
 - the first patched version, so the report can say what to upgrade to
 
-GHSA is one of several IoC providers, alongside npm advisories, NVD and optionally Snyk. Results are cached and combined with the other sources. It is enabled by default; set `GITHUB_TOKEN` (or `NULLVOID_GITHUB_TOKEN`) for higher rate limits. See [IOC_USAGE.md](IOC_USAGE.md) for configuration.
+GHSA is one of several IoC providers, alongside npm advisories, NVD and optionally Snyk. Results are cached and combined with the other sources. It is enabled by default and works without a token, but GitHub allows only 60 unauthenticated requests per hour per IP, which a project with many dependencies uses up quickly. Set `GITHUB_TOKEN` (or `NULLVOID_GITHUB_TOKEN`; no scopes needed) for 5,000 per hour. When the limit is hit, NullVoid prints one warning and the rest of the scan has no GHSA results. See [IOC_USAGE.md](IOC_USAGE.md) for configuration.
 
 Code: [`ts/src/lib/providers/ghsa.ts`](../ts/src/lib/providers/ghsa.ts)
 

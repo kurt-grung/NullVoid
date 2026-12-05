@@ -6,7 +6,7 @@
  *
  *   jest.mock('../../src/lib/providers/fetchWithTimeout');
  *   const http = useRecordedHttp();
- *   http.on(/registry\.npmjs\.org/, 'npm-advisories-lodash');
+ *   http.on('registry.npmjs.org/-/npm/v1/security/advisories/bulk', 'npm-bulk-lodash');
  *
  * A fixture file is { "status": 200, "body": {...} } (status optional). An
  * unmatched URL fails the test instead of reaching the network.

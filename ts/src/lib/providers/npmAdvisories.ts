@@ -1,6 +1,6 @@
 /**
  * npm Security Advisories IoC Provider
- * Integration with npm's official security advisories API
+ * Integration with npm's bulk security advisory API (the one `npm audit` uses)
  */
 
 import type {
@@ -10,40 +10,39 @@ import type {
   IoCResponse,
   IoCResult,
   VulnerabilitySeverity,
-  CVEInfo,
 } from '../../types/ioc-types';
 import { logger } from '../logger';
 import { providerFetch } from './providerHttpClient';
 import { versionInRange } from './versionRange';
 
 /**
- * npm Advisory response types
+ * One advisory as returned by the bulk advisory endpoint
+ * (POST /-/npm/v1/security/advisories/bulk). The old per-package listing
+ * (GET advisories?package=…) was retired and now answers 404 for every
+ * package, which this provider used to read as "no advisories".
  */
-interface NpmAdvisory {
+export interface NpmBulkAdvisory {
   id: number;
-  title: string;
-  module_name: string;
-  vulnerable_versions: string;
-  patched_versions: string;
-  overview: string;
-  recommendation: string;
-  references: string;
-  severity: 'critical' | 'high' | 'moderate' | 'low';
-  cwe?: string[];
-  cves?: string[];
   url: string;
-  found_by?: string;
-  reported_date?: string;
-  published_date?: string;
-  updated_date?: string;
+  title: string;
+  severity: 'critical' | 'high' | 'moderate' | 'low' | 'info';
+  vulnerable_versions: string;
+  cwe?: string[];
+  cvss?: {
+    score: number;
+    vectorString: string | null;
+  };
 }
 
-interface NpmAdvisoriesResponse {
-  total: number;
-  limit: number;
-  offset: number;
-  results: NpmAdvisory[];
+/** Bulk response: package name to the advisories affecting the versions sent. */
+type NpmBulkAdvisoriesResponse = Record<string, NpmBulkAdvisory[]>;
+
+/** Abbreviated packument, used to list versions when the caller gave none. */
+interface AbbreviatedPackument {
+  versions?: Record<string, unknown>;
 }
+
+const GHSA_ID = /GHSA(-[23456789cfghjmpqrvwx]{4}){3}/;
 
 /**
  * npm Security Advisories IoC Provider Implementation
@@ -51,7 +50,8 @@ interface NpmAdvisoriesResponse {
 export class NpmAdvisoriesProvider implements IoCProvider {
   readonly name = 'npm' as const;
   readonly config: IoCProviderConfig;
-  private readonly baseUrl = 'https://registry.npmjs.org/-/npm/v1/security/advisories';
+  private readonly registryUrl = 'https://registry.npmjs.org';
+  private readonly bulkUrl = 'https://registry.npmjs.org/-/npm/v1/security/advisories/bulk';
 
   constructor(config: IoCProviderConfig) {
     this.config = config;
@@ -69,9 +69,7 @@ export class NpmAdvisoriesProvider implements IoCProvider {
    */
   async getHealth(): Promise<{ healthy: boolean; message?: string }> {
     try {
-      const response = await providerFetch(`${this.baseUrl}?per_page=1`, {
-        timeout: this.config.timeout,
-      });
+      const response = await this.postBulk({});
 
       if (response.ok) {
         return { healthy: true };
@@ -91,102 +89,94 @@ export class NpmAdvisoriesProvider implements IoCProvider {
    */
   async query(options: IoCQueryOptions): Promise<IoCResponse> {
     const startTime = Date.now();
+    const metadata = (error?: string): IoCResponse['metadata'] => ({
+      provider: this.name,
+      timestamp: Date.now(),
+      responseTime: Date.now() - startTime,
+      fromCache: false,
+      ...(error ? { error } : {}),
+    });
 
     if (!this.isAvailable()) {
-      return {
-        results: [],
-        metadata: {
-          provider: this.name,
-          timestamp: Date.now(),
-          responseTime: Date.now() - startTime,
-          fromCache: false,
-          error: 'Provider not enabled',
-        },
-      };
+      return { results: [], metadata: metadata('Provider not enabled') };
     }
 
     try {
-      // Query npm advisories API
-      // Note: npm API doesn't have a direct package endpoint, so we query all and filter
-      const url = `${this.baseUrl}?package=${encodeURIComponent(options.packageName)}`;
+      const version = options.version ? normalizeVersion(options.version) : undefined;
+      // The bulk endpoint only answers for the versions it is given. Without a
+      // version, ask about every published one to get the package's history.
+      const versions = version ? [version] : await this.listVersions(options.packageName);
+      if (versions.length === 0) {
+        return { results: [], metadata: metadata() };
+      }
 
-      const response = await providerFetch(url, {
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        timeout: this.config.timeout,
-      });
-
+      const response = await this.postBulk({ [options.packageName]: versions });
       if (!response.ok) {
-        if (response.status === 404) {
-          return {
-            results: [],
-            metadata: {
-              provider: this.name,
-              timestamp: Date.now(),
-              responseTime: Date.now() - startTime,
-              fromCache: false,
-            },
-          };
-        }
-
         throw new Error(
           `npm Advisories API returned status ${response.status}: ${response.statusText}`
         );
       }
 
-      const data = (await response.json()) as NpmAdvisoriesResponse;
-      const advisories = data.results || [];
+      const data = (await response.json()) as NpmBulkAdvisoriesResponse | null;
+      const listed = data?.[options.packageName];
+      let advisories = Array.isArray(listed) ? listed : [];
 
-      // Filter by version if specified
-      let filteredAdvisories = advisories;
-      if (options.version) {
-        filteredAdvisories = this.filterByVersion(advisories, options.version);
+      // The server already filters by version; check again locally so a
+      // response covering more versions can never over-report.
+      if (version) {
+        advisories = this.filterByVersion(advisories, version);
       }
 
-      // Limit results if specified
       if (options.maxResults) {
-        filteredAdvisories = filteredAdvisories.slice(0, options.maxResults);
+        advisories = advisories.slice(0, options.maxResults);
       }
 
-      // Convert to IoCResult format
-      const results: IoCResult[] = filteredAdvisories.map((advisory) =>
+      const results: IoCResult[] = advisories.map((advisory) =>
         this.convertToIoCResult(advisory, options.packageName, options.version)
       );
 
-      return {
-        results,
-        metadata: {
-          provider: this.name,
-          timestamp: Date.now(),
-          responseTime: Date.now() - startTime,
-          fromCache: false,
-        },
-      };
+      return { results, metadata: metadata() };
     } catch (error) {
-      logger.error(`Error querying npm Advisories for ${options.packageName}`, {
-        error: error instanceof Error ? error.message : String(error),
-      });
-
-      return {
-        results: [],
-        metadata: {
-          provider: this.name,
-          timestamp: Date.now(),
-          responseTime: Date.now() - startTime,
-          fromCache: false,
-          error: error instanceof Error ? error.message : String(error),
-        },
-      };
+      const message = error instanceof Error ? error.message : String(error);
+      logger.error(`Error querying npm Advisories for ${options.packageName}`, { error: message });
+      return { results: [], metadata: metadata(message) };
     }
+  }
+
+  private postBulk(body: Record<string, string[]>): ReturnType<typeof providerFetch> {
+    return providerFetch(this.bulkUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify(body),
+      timeout: this.config.timeout,
+    });
+  }
+
+  /**
+   * Every published version of a package (empty when it does not exist).
+   */
+  private async listVersions(packageName: string): Promise<string[]> {
+    const url = `${this.registryUrl}/${packageName.replace('/', '%2F')}`;
+    const response = await providerFetch(url, {
+      headers: { Accept: 'application/vnd.npm.install-v1+json' },
+      timeout: this.config.timeout,
+    });
+    if (response.status === 404) return [];
+    if (!response.ok) {
+      throw new Error(`npm registry returned status ${response.status}: ${response.statusText}`);
+    }
+    const doc = (await response.json()) as AbbreviatedPackument | null;
+    return Object.keys(doc?.versions ?? {});
   }
 
   /**
    * Filter advisories by version
    */
-  private filterByVersion(advisories: NpmAdvisory[], version: string): NpmAdvisory[] {
+  private filterByVersion(advisories: NpmBulkAdvisory[], version: string): NpmBulkAdvisory[] {
     return advisories.filter((advisory) => {
-      // Check if version is in vulnerable range
       if (advisory.vulnerable_versions) {
         return versionInRange(version, advisory.vulnerable_versions);
       }
@@ -198,85 +188,68 @@ export class NpmAdvisoriesProvider implements IoCProvider {
    * Convert npm advisory to IoCResult
    */
   private convertToIoCResult(
-    advisory: NpmAdvisory,
+    advisory: NpmBulkAdvisory,
     packageName: string,
     version?: string
   ): IoCResult {
-    // Map npm severity to our severity levels
     const severityMap: Record<string, VulnerabilitySeverity> = {
       critical: 'CRITICAL',
       high: 'HIGH',
       moderate: 'MEDIUM',
       low: 'LOW',
+      info: 'LOW',
     };
-
     const severity = severityMap[advisory.severity] || 'MEDIUM';
 
-    // Extract CVE IDs
-    const cveIds = advisory.cves || [];
-    const vulnerabilityId = cveIds[0] || `npm-${advisory.id}`;
+    // Each advisory links to its GitHub advisory page; the bulk endpoint
+    // carries no CVE ids, so the GHSA id is the stable identifier.
+    const ghsaId = GHSA_ID.exec(advisory.url ?? '')?.[0];
+    const vulnerabilityId = ghsaId || `npm-${advisory.id}`;
 
-    // Build references
-    const references: string[] = [advisory.url];
-
-    if (advisory.references) {
-      // Parse references (can be comma-separated or newline-separated)
-      const refs = advisory.references
-        .split(/[,\n]/)
-        .map((r) => r.trim())
-        .filter(Boolean);
-      references.push(...refs);
-    }
-
-    if (cveIds.length > 0) {
-      cveIds.forEach((cve) => {
-        references.push(`https://cve.mitre.org/cgi-bin/cvename.cgi?name=${cve}`);
-      });
-    }
-
-    // Build CVE info if available
-    const cve: CVEInfo | undefined =
-      cveIds.length > 0
+    const cvss =
+      advisory.cvss && advisory.cvss.score > 0 && advisory.cvss.vectorString
         ? {
-            id: cveIds[0] || '',
-            description: advisory.overview || advisory.recommendation || '',
-            publishedDate:
-              advisory.published_date || advisory.reported_date || new Date().toISOString(),
-            modifiedDate:
-              advisory.updated_date || advisory.published_date || new Date().toISOString(),
-            references,
+            version: advisory.cvss.vectorString.startsWith('CVSS:4') ? '4.0' : '3.1',
+            baseScore: advisory.cvss.score,
+            vector: advisory.cvss.vectorString,
           }
         : undefined;
 
-    // Parse fixed versions
-    const fixedVersions = advisory.patched_versions
-      ? advisory.patched_versions
-          .split(',')
-          .map((v) => v.trim())
-          .filter(Boolean)
-      : undefined;
+    // The bulk endpoint returns no dates; stamp the time we saw it.
+    const seen = new Date().toISOString();
 
     return {
       packageName,
       version: version || 'unknown',
       vulnerabilityId,
       title: advisory.title,
-      description: advisory.overview || advisory.recommendation || '',
+      description: advisory.title,
       severity,
-      ...(cve ? { cve } : {}),
+      ...(cvss ? { cvss } : {}),
       affectedVersions: advisory.vulnerable_versions,
-      ...(fixedVersions ? { fixedVersions } : {}),
       source: this.name,
       providerData: {
         advisoryId: advisory.id,
+        ...(ghsaId ? { ghsaId } : {}),
         cwe: advisory.cwe,
-        foundBy: advisory.found_by,
       },
-      publishedDate: advisory.published_date || advisory.reported_date || new Date().toISOString(),
-      modifiedDate: advisory.updated_date || advisory.published_date || new Date().toISOString(),
-      references,
+      publishedDate: seen,
+      modifiedDate: seen,
+      references: advisory.url ? [advisory.url] : [],
     };
   }
+}
+
+/**
+ * Reduce a declared version to the plain x.y.z[-pre] the bulk endpoint
+ * understands ("v4.17.15" → "4.17.15", "4.17" → "4.17.0").
+ */
+export function normalizeVersion(version: string): string {
+  const full = /(\d+)\.(\d+)\.(\d+)(-[0-9A-Za-z.-]+)?/.exec(version);
+  if (full) return full[0];
+  const partial = /(\d+)(?:\.(\d+))?/.exec(version);
+  if (partial) return `${partial[1]}.${partial[2] ?? '0'}.0`;
+  return version.trim();
 }
 
 /**
