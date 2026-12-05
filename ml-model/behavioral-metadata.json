@@ -20,7 +20,7 @@
     "lifecycleThreatCount"
   ],
   "feature_schema_version": 2,
-  "training_date": "2026-12-05T01:10:05.309083Z",
+  "training_date": "2026-12-05T02:43:12.811957Z",
   "dataset_size": 2957,
   "class_distribution": {
     "good": 2720,
