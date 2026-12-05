@@ -1,6 +1,6 @@
 {
   "name": "nullvoid",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Detect malicious code",
   "main": "dist/scan.js",
   "types": "dist/types/index.d.ts",
