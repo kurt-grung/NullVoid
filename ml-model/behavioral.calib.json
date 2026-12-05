@@ -2,7 +2,7 @@
   "method": "sigmoid",
   "params": {
     "a": -1.6661605080011572,
-    "b": 0.2298175985479987
+    "b": 0.22981759854799858
   },
   "feature_keys": [
     "scriptCount",
