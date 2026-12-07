@@ -7,9 +7,31 @@ import {
   getRepoRoot,
   analyzeCommitPatterns,
   commitPatternAnomalyScore,
+  gitEnv,
 } from '../../src/lib/commitPatternAnalysis';
 
 describe('Commit Pattern Analysis', () => {
+  describe('gitEnv', () => {
+    it('drops the variables git hooks export and keeps the rest', () => {
+      const saved = { dir: process.env['GIT_DIR'], tree: process.env['GIT_WORK_TREE'] };
+      process.env['GIT_DIR'] = '/some/repo/.git';
+      process.env['GIT_WORK_TREE'] = '/some/repo';
+      try {
+        const env = gitEnv();
+        expect(env['GIT_DIR']).toBeUndefined();
+        expect(env['GIT_WORK_TREE']).toBeUndefined();
+        expect(env['PATH']).toBe(process.env['PATH']);
+        // The caller's environment is left untouched.
+        expect(process.env['GIT_DIR']).toBe('/some/repo/.git');
+      } finally {
+        if (saved.dir === undefined) delete process.env['GIT_DIR'];
+        else process.env['GIT_DIR'] = saved.dir;
+        if (saved.tree === undefined) delete process.env['GIT_WORK_TREE'];
+        else process.env['GIT_WORK_TREE'] = saved.tree;
+      }
+    });
+  });
+
   describe('getRepoRoot', () => {
     it('should return repo root when in git repo', () => {
       const root = getRepoRoot(process.cwd());

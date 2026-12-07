@@ -15,7 +15,7 @@ const GIT_TIMEOUT = 10000;
  * repository that ran the hook (so /tmp looks like a work tree). Analysis
  * must describe the directory being scanned, so drop them.
  */
-function gitEnv(): Record<string, string | undefined> {
+export function gitEnv(): Record<string, string | undefined> {
   const env = { ...process.env };
   for (const key of [
     'GIT_DIR',
