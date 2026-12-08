@@ -1,6 +1,6 @@
 # Developing NullVoid
 
-Building from source, the TypeScript workspace, Makefile targets, the API, and performance notes. Contribution rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
+Building from source, the TypeScript workspace, Makefile targets and performance notes. Contribution rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Install and run
 
@@ -51,7 +51,7 @@ make install && make build && make test
 
 ### Try in GitHub Codespaces
 
-Run NullVoid (including the ML pipeline) in the cloud—no local install. Click **Code** → **Codespaces** → **Create codespace on main**. After the container builds, the API starts automatically on the forwarded port **3001**. Use `npm run ml:export` and `npm run ml:train` to export features and train models. See [docs/DEPLOYMENT.md](DEPLOYMENT.md#github-codespaces-demo) for details.
+Run NullVoid (including the ML pipeline) in the cloud—no local install. Click **Code** → **Codespaces** → **Create codespace on main**. After the container builds, the scanner is ready to use. Use `npm run ml:export` and `npm run ml:train` to export features and train models. See [docs/DEPLOYMENT.md](DEPLOYMENT.md#github-codespaces-demo) for details.
 
 ## TypeScript Support
 
@@ -86,50 +86,23 @@ npm run build:watch
 |--------|-------------|
 | `make` | Show the available targets (default) |
 | `make build` | Build TypeScript scanner and packages |
-| `make build-api` | Build API package |
-| `make api` | Start API (Nitro, port 3001; see [API server](#api-server)) |
 | `make dev` | Start scanner in dev mode |
 | `make test` | Run tests |
 | `make lint` | Run linter |
 | `make install` | Install dependencies |
-| `make kill` | Stop API and ML server (ports 3001, 8000) |
+| `make kill` | Stop the ML server (port 8000) |
 | `make serve` | Start ML model server (port 8000) |
 | `make train` | Train ML model |
 
-### API server
+### API server and dashboard
 
-The REST API (`packages/api`) runs on [Nitro](https://nitro.build) by default. The original
-Express app is kept as an option: same routes, env vars and port (3001 unless `PORT` or
-`NULLVOID_API_PORT` is set).
-
-| | Nitro (default) | Express |
-|---|---|---|
-| Local | `make api` | `NULLVOID_API_SERVER=express make api` |
-| Railway / Docker | nothing to set | set `NULLVOID_API_SERVER=express` |
-| Dev with reload | `npm run dev -w @nullvoid/api` | `npm run dev:express -w @nullvoid/api` |
-
-The API is not deployed on Vercel: scans run synchronously and the ML service loads its models
-on every cold start, which used up the Vercel Hobby Active CPU allowance. The API runs on Railway
-(see [DEPLOYMENT.md](DEPLOYMENT.md)).
-`npm run nitro:build:vercel -w @nullvoid/api` still builds the Vercel output, and
-[`vercel.full.json`](../vercel.full.json) holds the full Vercel config to switch back to (see
-[VERCEL_NITRO.md](VERCEL_NITRO.md#switching-the-api-back-to-vercel)).
-
-`npm run api:build` builds both (`dist/` for Express, `.output/` for Nitro), and
-`node packages/api/start.mjs` starts whichever `NULLVOID_API_SERVER` names. `npm test -w
-@nullvoid/api` tests Express and `npm run test:nitro -w @nullvoid/api` runs the same tests
-against Nitro.
-
-### Dashboard
+The REST API lives in its own repository,
+[kurt-grung/nullvoid-api](https://github.com/kurt-grung/nullvoid-api), and uses the published
+`nullvoid` npm package. Setup, local runs and deployment are documented there.
 
 The web dashboard (scans, compliance, reports, trends, search, ML, schedules) is part of
-the [NullVoid website](https://github.com/kurt-grung/NullVoid-Website) and is served at [nullvoid-website.vercel.app/dashboard](https://nullvoid-website.vercel.app/dashboard). It calls this API through the
-website's `/api/nullvoid` proxy. To use it against a local API, run `make api` here and start the
-website with `NUXT_NULLVOID_API_URL=http://localhost:3001`.
-
-- **Reports**: `GET /api/report/:scanId?format=html|markdown&compliance=soc2|iso27001`
-- **API Docs**: Swagger UI at `http://localhost:3001/api-docs`; OpenAPI JSON at `/api-docs.json`
-- **Stop all**: `make kill` stops the API and ML server
+the [NullVoid website](https://github.com/kurt-grung/NullVoid-Website) and is served at [nullvoid-website.vercel.app/dashboard](https://nullvoid-website.vercel.app/dashboard). It calls the API through the
+website's `/api/nullvoid` proxy.
 
 ### ML Model (optional)
 See [ML Training Pipeline](#-ml-training-pipeline) above for the full setup. Quick reference:

@@ -9,7 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
-- The React dashboard (`packages/dashboard`), its Playwright tests, `vercel.json` and `railway.dashboard.json`. The dashboard is now part of the [NullVoid website](https://github.com/kurt-grung/NullVoid-Website) at [nullvoid-website.vercel.app/dashboard](https://nullvoid-website.vercel.app/dashboard) (#103). `npm run test:e2e` runs the API scan-lifecycle tests only, and `make` with no target prints help.
+- The REST API (`packages/api`, workspace `@nullvoid/api`) moved to its own repository, [kurt-grung/nullvoid-api](https://github.com/kurt-grung/nullvoid-api), which runs on Railway and uses the published `nullvoid` package (#103). Removed with it: the root `api/index.js`, `railway.json`, `railpack.json`, `vercel.full.json`, `docker/Dockerfile`, the deploy smoke workflow and Railway checks, `npm run test:api`, `npm run test:e2e`, `npm run api:build`/`api:start`, `make api`/`make build-api`, `docs/RAILWAY.md` and `docs/VERCEL_NITRO.md`. `npm test` runs the scanner tests only. The ML model, its retrain workflow and the `nullvoid-ml` scorer stay here.
+- The React dashboard (`packages/dashboard`), its Playwright tests, `vercel.json` and `railway.dashboard.json`. The dashboard is now part of the [NullVoid website](https://github.com/kurt-grung/NullVoid-Website) at [nullvoid-website.vercel.app/dashboard](https://nullvoid-website.vercel.app/dashboard) (#103). `make` with no target prints help.
 
 ## [2.3.0] - 2026-12-05
 
