@@ -112,7 +112,7 @@ export NULLVOID_ML_MODEL_URL=http://localhost:8000/score
 export NULLVOID_ML_MODEL_PATH=/path/to/model.js
 ```
 
-See [ml-model/README.md](../ml-model/README.md) for training and serving instructions.
+Training and the scoring service live in the [nullvoid-ml](https://github.com/kurt-grung/nullvoid-ml) repository.
 
 ### NLP Analysis
 

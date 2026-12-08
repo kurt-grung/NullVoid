@@ -27,9 +27,9 @@ Code: [`ts/src/lib/communityAnalysis.ts`](../ts/src/lib/communityAnalysis.ts)
 
 ## 3. Training data for the ML models
 
-NullVoid's dependency and behavioral models are retrained on a schedule by a GitHub Actions workflow ([`ml-model-retrain.yml`](../.github/workflows/ml-model-retrain.yml)). The export scripts page through the REST advisories endpoint (`GET /advisories?ecosystem=npm&type=malware`, plus `type=reviewed`), skip withdrawn advisories, and collect the affected npm packages as labelled examples. GitHub's curated malware advisories are what let the models learn what real npm supply-chain attacks look like, rather than relying on synthetic samples.
+NullVoid's dependency and behavioral models are retrained on a schedule by a GitHub Actions workflow in the [nullvoid-ml](https://github.com/kurt-grung/nullvoid-ml) repository. The export scripts page through the REST advisories endpoint (`GET /advisories?ecosystem=npm&type=malware`, plus `type=reviewed`), skip withdrawn advisories, and collect the affected npm packages as labelled examples. GitHub's curated malware advisories are what let the models learn what real npm supply-chain attacks look like, rather than relying on synthetic samples.
 
-Code: [`ml-model/export-features.js`](../ml-model/export-features.js), [`ml-model/export-behavioral-features.js`](../ml-model/export-behavioral-features.js)
+Code: `export-features.js` and `export-behavioral-features.js` in [nullvoid-ml](https://github.com/kurt-grung/nullvoid-ml).
 
 ## Running NullVoid on GitHub
 

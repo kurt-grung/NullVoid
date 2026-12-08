@@ -51,7 +51,7 @@ make install && make build && make test
 
 ### Try in GitHub Codespaces
 
-Run NullVoid (including the ML pipeline) in the cloud—no local install. Click **Code** → **Codespaces** → **Create codespace on main**. After the container builds, the scanner is ready to use. Use `npm run ml:export` and `npm run ml:train` to export features and train models. See [docs/DEPLOYMENT.md](DEPLOYMENT.md#github-codespaces-demo) for details.
+Run NullVoid in the cloud—no local install. Click **Code** → **Codespaces** → **Create codespace on main**. After the container builds, the scanner is ready to use. See [docs/DEPLOYMENT.md](DEPLOYMENT.md#github-codespaces-demo) for details.
 
 ## TypeScript Support
 
@@ -90,9 +90,6 @@ npm run build:watch
 | `make test` | Run tests |
 | `make lint` | Run linter |
 | `make install` | Install dependencies |
-| `make kill` | Stop the ML server (port 8000) |
-| `make serve` | Start ML model server (port 8000) |
-| `make train` | Train ML model |
 
 ### API server and dashboard
 
@@ -105,14 +102,8 @@ the [NullVoid website](https://github.com/kurt-grung/NullVoid-Website) and is se
 website's `/api/nullvoid` proxy.
 
 ### ML Model (optional)
-See [ML Training Pipeline](#-ml-training-pipeline) above for the full setup. Quick reference:
-```bash
-nullvoid export --out train.jsonl
-node ml-model/export-features.js --from-ghsa --out ml-model/train.jsonl
-nullvoid scan /path/to/malware --no-ioc --train
-nullvoid train --input train.jsonl --output-dir .
-nullvoid serve --port 8000
-```
+Training data, training code, the models and the scoring service live in the private
+[nullvoid-ml](https://github.com/kurt-grung/nullvoid-ml) repository. `nullvoid scan --ml` uses a deployed scorer when `ML_SERVICE_URL` is set.
 
 ### Type Definitions
 - Full TypeScript type definitions included

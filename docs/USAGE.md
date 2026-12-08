@@ -299,7 +299,7 @@ nullvoid . --fail-on critical || echo "critical threat found"
 | `--sarif-file <path>` | Write SARIF output to file (requires --output sarif) | - |
 | `--ioc-providers <providers>` | Comma-separated list of IoC providers (npm,ghsa,cve,snyk) | `npm,ghsa,cve` |
 | `--no-ioc` | Disable IoC provider queries | `false` |
-| `--train` | Shorthand for `--export-training ml-model/train.jsonl` | - |
+| `--train` | Shorthand for `--export-training train.jsonl` | - |
 | `--export-training <file>` | Append feature vectors for packages with threats to JSONL (label 1) | - |
 | `--export-training-good <file>` | Append feature vectors for packages with no threats to JSONL (label 0) for balanced training | - |
 | `--cache-stats` | Show cache statistics | `false` |

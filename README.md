@@ -88,7 +88,7 @@ A `.nullvoidrc.json` in the project root sets defaults (`depth`, `maxDirDepth`, 
 
 The following are shipped but experimental and **off by default**; their output should not gate a build:
 
-- `--ml` — XGBoost scores for dependency-confusion and behavioral risk. Models are trained on ground-truth labels with held-out metrics recorded in `ml-model/metadata.json` ([ml-model/README.md](ml-model/README.md)).
+- `--ml` — XGBoost scores for dependency-confusion and behavioral risk. Models are trained on ground-truth labels with held-out metrics recorded with each model. Training and the scoring service live in the private [nullvoid-ml](https://github.com/kurt-grung/nullvoid-ml) repository; set `ML_SERVICE_URL` to use a deployed scorer.
 - `sign-package`, `verify-package`, `trust-status`, `verify-consensus`, `register-on-chain`, `verify-on-chain`, `registry-health` — IPFS / blockchain / trust-network verification ([docs/TRUST_NETWORK.md](docs/TRUST_NETWORK.md), [docs/CONSENSUS.md](docs/CONSENSUS.md), [docs/BLOCKCHAIN.md](docs/BLOCKCHAIN.md)).
 
 ## Documentation
@@ -102,7 +102,6 @@ The following are shipped but experimental and **off by default**; their output 
 | [docs/CONFIGURATION.md](docs/CONFIGURATION.md) | `.nullvoidrc.json`, environment variables, custom rules |
 | [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | building from source, workspace layout, Makefile |
 | [docs/API.md](docs/API.md) · [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | programmatic API, deploying the ML scorer; the REST API lives in [nullvoid-api](https://github.com/kurt-grung/nullvoid-api) |
-| [ml-model/README.md](ml-model/README.md) | ML pipeline, training data, held-out metrics |
 | [docs/CHANGELOG.md](docs/CHANGELOG.md) · [docs/ROADMAP.md](docs/ROADMAP.md) | what changed, what is planned |
 | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | common problems |
 
