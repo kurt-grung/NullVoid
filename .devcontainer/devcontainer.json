@@ -7,12 +7,8 @@
     }
   },
   "postCreateCommand": "npm install && pip install -r ml-model/requirements.txt && npm run build",
-  "postStartCommand": "bash scripts/codespaces-start.sh",
-  "forwardPorts": [3001, 8000],
+  "forwardPorts": [8000],
   "portsAttributes": {
-    "3001": {
-      "label": "API"
-    },
     "8000": {
       "label": "ML Serve"
     }

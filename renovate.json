@@ -30,7 +30,7 @@
       "groupName": "ml-model python deps"
     },
     {
-      "description": "Node runtime is pinned by the Railway check (engines 24.x); do not bump engines",
+      "description": "Node runtime is pinned (engines 24.x); do not bump engines",
       "matchDepTypes": ["engines"],
       "enabled": false
     }
