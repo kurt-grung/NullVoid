@@ -2,9 +2,10 @@
  * Behavioral feature vector built from a package manifest (package.json).
  *
  * One implementation for the scanner (dependencyConfusion.ts) and the training
- * exporter (ml-model/export-behavioral-features.js via ts/dist) so that what the
- * model is trained on is exactly what it is scored on. Keys must match the
- * `behavioral` list in ml-model/feature-keys.json.
+ * exporter in nullvoid-ml (export-behavioral-features.js, which loads this file
+ * from the published package) so that what the model is trained on is exactly
+ * what it is scored on. Keys must match the `behavioral` list in
+ * ml-feature-keys.json.
  */
 
 import { extractBehavioralCountsFromScripts } from './anomalyDetection';

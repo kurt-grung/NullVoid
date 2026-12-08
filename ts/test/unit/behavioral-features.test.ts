@@ -1,6 +1,6 @@
 import { describe, it, expect } from '@jest/globals';
 import { behavioralFeaturesFromManifest } from '../../src/lib/behavioralFeatures';
-import manifest from '../../../ml-model/feature-keys.json';
+import manifest from '../../src/lib/ml-feature-keys.json';
 
 describe('behavioralFeaturesFromManifest', () => {
   it('returns zeros for a manifest without scripts', () => {
