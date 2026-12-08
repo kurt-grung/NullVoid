@@ -33,7 +33,7 @@
     "nameSeparatorCount"
   ],
   "feature_schema_version": 2,
-  "training_date": "2026-12-08T08:32:06.727116Z",
+  "training_date": "2026-12-08T08:42:53.322016Z",
   "dataset_size": 14849,
   "class_distribution": {
     "good": 12826,
@@ -94,13 +94,13 @@
     "samples": 3095,
     "positives": 405,
     "threshold": 0.5,
-    "accuracy": 0.9574,
-    "precision": 0.763,
+    "accuracy": 0.9561,
+    "precision": 0.7572,
     "recall": 0.9778,
-    "f1": 0.8571,
-    "brier": 0.04,
-    "roc_auc": 0.9741,
-    "pr_auc": 0.8072,
+    "f1": 0.8534,
+    "brier": 0.0413,
+    "roc_auc": 0.9756,
+    "pr_auc": 0.8253,
     "evaluated_on": "held-out (time-stratified)"
   },
   "training_scores": [
@@ -610,8 +610,8 @@
     "model_file": "model.model.json",
     "calibration_file": "model.calib.json",
     "sha256": {
-      "model": "6678805cefdda235a732174df4b997383bffd77510a9baed1f411700d27744d2",
-      "calibration": "7691fbfc2dcc44db3e678cc0d15502256d3d35e027364b8bbde7186964f5e8fe"
+      "model": "b06c59d1867226c7f623e75c34d032fbfd1168305092b653737d536e9c2ff1dc",
+      "calibration": "2275908369a694c1f394adbaf55b4effedb424d6f0cdd46d1a651be6d535fa59"
     }
   }
 }
