@@ -788,7 +788,7 @@ app.post(
     if (!ML_AVAILABLE) {
       res.status(503).json({
         error: 'ML commands only available when running API locally',
-        hint: 'Run `make api` and use the dashboard at localhost:5174',
+        hint: 'Run `make api` locally and point the website dashboard at it (NUXT_NULLVOID_API_URL)',
       });
       return;
     }
@@ -814,7 +814,7 @@ app.post(
     if (!ML_AVAILABLE) {
       res.status(503).json({
         error: 'ML commands only available when running API locally',
-        hint: 'Run `make api` and use the dashboard at localhost:5174',
+        hint: 'Run `make api` locally and point the website dashboard at it (NUXT_NULLVOID_API_URL)',
       });
       return;
     }
@@ -840,7 +840,7 @@ app.post(
     if (!ML_AVAILABLE) {
       res.status(503).json({
         error: 'ML commands only available when running API locally',
-        hint: 'Run `make api` and use the dashboard at localhost:5174',
+        hint: 'Run `make api` locally and point the website dashboard at it (NUXT_NULLVOID_API_URL)',
       });
       return;
     }
@@ -868,7 +868,7 @@ app.post(
     if (!ML_AVAILABLE) {
       res.status(503).json({
         error: 'ML commands only available when running API locally',
-        hint: 'Run `make api` and use the dashboard at localhost:5174',
+        hint: 'Run `make api` locally and point the website dashboard at it (NUXT_NULLVOID_API_URL)',
       });
       return;
     }

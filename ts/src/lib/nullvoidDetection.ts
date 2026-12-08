@@ -46,7 +46,6 @@ const OWN_CODE_DIRS = {
     'packages/api/src',
     'packages/api/server',
     'packages/api/.output',
-    'packages/dashboard/src',
     'packages/vscode-extension/src',
     'ml-model',
     'scripts',

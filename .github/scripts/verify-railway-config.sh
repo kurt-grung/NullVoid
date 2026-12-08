@@ -9,7 +9,7 @@ if [ -f Dockerfile ]; then
   exit 1
 fi
 
-for f in docker/Dockerfile railway.json railway.dashboard.json .nvmrc; do
+for f in docker/Dockerfile railway.json .nvmrc; do
   if [ ! -f "${f}" ]; then
     echo "railway config: missing ${f}"
     exit 1
@@ -27,7 +27,7 @@ if (!rootPkg.allowScripts?.['better-sqlite3']) {
   console.error('railway config: allowScripts must include better-sqlite3');
   process.exit(1);
 }
-for (const file of ['railway.json', 'railway.dashboard.json']) {
+for (const file of ['railway.json']) {
   const cfg = JSON.parse(fs.readFileSync(file, 'utf8'));
   if (cfg.build?.builder !== 'RAILPACK') {
     console.error(\`railway config: \${file} must use RAILPACK builder\`);

@@ -13,7 +13,7 @@ export async function runMlCommandRoute(event: H3Event, subcommand: string, fail
   if (!ML_AVAILABLE) {
     return json(event, 503, {
       error: 'ML commands only available when running API locally',
-      hint: 'Run `make api` and use the dashboard at localhost:5174',
+      hint: 'Run `make api` locally and point the website dashboard at it (NUXT_NULLVOID_API_URL)',
     });
   }
   try {
