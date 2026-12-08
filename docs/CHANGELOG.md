@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+
+- The REST API (`packages/api`, workspace `@nullvoid/api`) moved to its own repository, [kurt-grung/nullvoid-api](https://github.com/kurt-grung/nullvoid-api), which runs on Railway and uses the published `nullvoid` package (#103). Removed with it: the root `api/index.js`, `railway.json`, `railpack.json`, `vercel.full.json`, `docker/Dockerfile`, the deploy smoke workflow and Railway checks, `npm run test:api`, `npm run test:e2e`, `npm run api:build`/`api:start`, `make api`/`make build-api`, `docs/RAILWAY.md` and `docs/VERCEL_NITRO.md`. `npm test` runs the scanner tests only. The ML model, its retrain workflow and the `nullvoid-ml` scorer stay here.
+
 ## [2.4.0] - 2026-12-08
 
 ### Changed

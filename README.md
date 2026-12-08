@@ -100,8 +100,8 @@ The following are shipped but experimental and **off by default**; their output 
 | [docs/CI_INTEGRATION.md](docs/CI_INTEGRATION.md) | SARIF and pipeline recipes |
 | [docs/IOC_USAGE.md](docs/IOC_USAGE.md) | IoC providers, caching, network settings |
 | [docs/CONFIGURATION.md](docs/CONFIGURATION.md) | `.nullvoidrc.json`, environment variables, custom rules |
-| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | building from source, workspace layout, Makefile, API |
-| [docs/API.md](docs/API.md) · [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | programmatic API, deploying the REST API |
+| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | building from source, workspace layout, Makefile |
+| [docs/API.md](docs/API.md) · [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | programmatic API, deploying the ML scorer; the REST API lives in [nullvoid-api](https://github.com/kurt-grung/nullvoid-api) |
 | [ml-model/README.md](ml-model/README.md) | ML pipeline, training data, held-out metrics |
 | [docs/CHANGELOG.md](docs/CHANGELOG.md) · [docs/ROADMAP.md](docs/ROADMAP.md) | what changed, what is planned |
 | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | common problems |

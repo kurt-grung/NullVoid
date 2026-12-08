@@ -161,7 +161,7 @@ tech-debt
 
 ## Exit criterion
 - `js/` removed or archived
-- `npm test` runs ts + api only
+- `npm test` runs the ts tests only
 - README and publish config point to TypeScript build
 
 ## Key files
@@ -187,7 +187,7 @@ enterprise
 - Documented in API.md
 
 ## Key files
-- `packages/api/src/enterprise/`
+- `src/enterprise/` in [kurt-grung/nullvoid-api](https://github.com/kurt-grung/nullvoid-api) (the REST API lives in its own repository)
 ```
 
 ## Workflow

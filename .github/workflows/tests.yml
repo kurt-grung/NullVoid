@@ -20,7 +20,7 @@ jobs:
       - name: Use Node.js 24.x
         uses: actions/setup-node@v5
         with:
-          node-version: '24.x' # building the API (Nitro) needs Node >= 22.22
+          node-version: '24.x'
           cache: 'npm'
 
       - name: Install dependencies
@@ -28,11 +28,6 @@ jobs:
 
       - name: Build
         run: npm run build
-
-      - name: API tests against the Nitro build
-        run: npm run test:nitro -w @nullvoid/api
-        env:
-          CI: true
 
       - name: Lint
         run: npm run lint
@@ -115,10 +110,8 @@ jobs:
       - name: Build CLI for smoke tests
         run: npm run build --workspace=nullvoid
 
-      - name: Run tests (ts with coverage floor, api)
-        run: |
-          npm run test:coverage
-          npm run test:api
+      - name: Run tests (ts with coverage floor)
+        run: npm run test:coverage
         env:
           CI: true
 
@@ -171,7 +164,7 @@ jobs:
       - name: Use Node.js 24.x
         uses: actions/setup-node@v5
         with:
-          node-version: '24.x' # building the API (Nitro) needs Node >= 22.22
+          node-version: '24.x'
           cache: 'npm'
 
       - name: Install dependencies
@@ -184,27 +177,3 @@ jobs:
         run: npm run test:performance
         env:
           CI: true
-
-  e2e:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-
-      - name: Use Node.js 24.x
-        uses: actions/setup-node@v5
-        with:
-          node-version: '24.x' # building the API (Nitro) needs Node >= 22.22
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build
-        run: npm run build
-
-      - name: Run E2E tests
-        run: npm run test:e2e
-        env:
-          CI: true
-          NULLVOID_DB_PATH: /tmp/nullvoid-e2e.db
-          NULLVOID_SCAN_ROOT: ${{ github.workspace }}

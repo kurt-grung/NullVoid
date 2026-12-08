@@ -269,12 +269,6 @@ NULLVOID_REGISTRY_TIMEOUT=10000
 
 ### API Server Security
 
-The REST API (`packages/api`) enforces the following by default:
-
-| Setting | Default | Notes |
-|---------|---------|-------|
-| `CORS_ORIGIN` | `*` | **Set an explicit origin in production.** The server logs a warning if left as wildcard. |
-| `NULLVOID_API_KEY` | _(unset — open)_ | Set to enable `X-API-Key` auth on all routes. |
-| Rate limiting | 10 req/min (`POST /scan`), 20 req/min (ML routes) | Configurable via `express-rate-limit`. |
-| Request body cap | 256 kb | Requests over this limit return `413`. |
-| `GET /scans` pagination | `?limit=50&offset=0` | `limit` is clamped to `[1, 100]`; `offset` to `≥ 0`. |
+The REST API moved to its own repository,
+[kurt-grung/nullvoid-api](https://github.com/kurt-grung/nullvoid-api). Its security defaults
+(CORS, API key, rate limits, body size, pagination) are documented there.
