@@ -208,8 +208,8 @@ NullVoid aims to be the most comprehensive and accurate static analysis security
 - **Severity Only**: Raises an existing finding; never a finding on its own
 
 #### **Recursive Self-Improvement of Detection** *(planned; [#99](https://github.com/kurt-grung/NullVoid/issues/99))*
-- **Feedback Capture**: Confirmed, dismissed and false-positive findings from CLI, API, dashboard and VS Code
-- **Candidate Changes**: Proposed updates to `rules/` and risk weights; model features and thresholds follow the same loop in the ML repository *(planned; [nullvoid-ml#15](https://github.com/kurt-grung/nullvoid-ml/issues/15))*
+- **Feedback Capture**: Confirmed, dismissed and false-positive findings from CLI, API, dashboard and VS Code; the API and dashboard part is *(planned; [nullvoid-api#9](https://github.com/kurt-grung/nullvoid-api/issues/9))*
+- **Candidate Changes**: Proposed updates to `rules/` and risk weights; model features and thresholds follow the same loop in the ML repository *(planned; [nullvoid-ml#11](https://github.com/kurt-grung/nullvoid-ml/issues/11))*
 - **Evaluation Gate**: Accepted only if detection improves on a pinned benchmark without more false positives
 - **Guardrails**: Human approval, reversible and logged changes, untrusted feedback quarantined against poisoning
 
