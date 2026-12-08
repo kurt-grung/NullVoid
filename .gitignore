@@ -87,8 +87,6 @@ public
 tmp/
 temp/
 
-# Local ML train/val split artifacts (npm run ml:heldout-dependency)
-ml-model/.eval-cache/
 
 # Logs
 logs
@@ -122,7 +120,6 @@ nullvoid.db
 
 # NullVoid IoC cache (optional, regenerated on scan)
 .nullvoid-cache/
-ml-model/.eval-cache/
 
 # PR drafts and notes
 pr/
@@ -156,8 +153,6 @@ ts/benchmark/results.json
 !ts/benchmark/malicious/**/dist/
 !ts/benchmark/malicious/**/dist/**
 
-# Pickled models execute code on load; models are stored as JSON (ml-model/model_io.py)
-*.pkl
 *.joblib
 __pycache__/
 *.pyc

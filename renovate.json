@@ -6,7 +6,10 @@
   "prConcurrentLimit": 4,
   "rangeStrategy": "bump",
   "labels": ["dependencies"],
-  "lockFileMaintenance": { "enabled": true, "schedule": ["before 6am on the first day of the month"] },
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["before 6am on the first day of the month"]
+  },
   "packageRules": [
     {
       "description": "One weekly PR for all minor and patch updates",
@@ -23,11 +26,6 @@
       "description": "GitHub Actions grouped",
       "matchManagers": ["github-actions"],
       "groupName": "github actions"
-    },
-    {
-      "description": "Python ML requirements grouped separately (retrain workflow validates them)",
-      "matchManagers": ["pip_requirements"],
-      "groupName": "ml-model python deps"
     },
     {
       "description": "Node runtime is pinned (engines 24.x); do not bump engines",

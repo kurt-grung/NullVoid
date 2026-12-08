@@ -6,7 +6,7 @@
       "version": "3.11"
     }
   },
-  "postCreateCommand": "npm install && pip install -r ml-model/requirements.txt && npm run build",
+  "postCreateCommand": "npm install && npm run build",
   "forwardPorts": [8000],
   "portsAttributes": {
     "8000": {
