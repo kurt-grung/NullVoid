@@ -6,6 +6,7 @@
  */
 
 import { execSync } from 'child_process';
+import { gitEnv } from './gitEnv';
 
 const GIT_TIMEOUT = 10000;
 
@@ -51,6 +52,7 @@ export function getRepoRoot(dir: string): string | null {
       cwd: dir,
       encoding: 'utf8',
       timeout: GIT_TIMEOUT,
+      env: gitEnv(),
       stdio: ['ignore', 'pipe', 'ignore'],
     }).trim();
     return root || null;
@@ -68,6 +70,7 @@ function git(cmd: string, cwd: string): string | null {
       cwd,
       encoding: 'utf8',
       timeout: GIT_TIMEOUT,
+      env: gitEnv(),
       stdio: ['ignore', 'pipe', 'ignore'],
     }).trim();
   } catch {

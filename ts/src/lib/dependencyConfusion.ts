@@ -13,6 +13,7 @@ import * as http from 'http';
 import * as https from 'https';
 import * as path from 'path';
 import { execSync } from 'child_process';
+import { gitEnv } from './gitEnv';
 import { Threat, createThreat } from '../types/core';
 import { DEPENDENCY_CONFUSION_CONFIG, DETECTION_PATTERNS } from './config';
 import { getPackageCreationDateMulti } from './registries';
@@ -274,6 +275,7 @@ export function getGitHistorySync(packagePath: string): GitHistory {
     const firstCommit = execSync('git log --reverse -1 --format="%H %ci" -- .', {
       cwd: packagePath,
       encoding: 'utf8',
+      env: gitEnv(),
       timeout: 10000,
     }).trim();
 
@@ -292,6 +294,7 @@ export function getGitHistorySync(packagePath: string): GitHistory {
     const recentCommitsStr = execSync('git log --format="%ci" --since="1 year ago" -- . | wc -l', {
       cwd: packagePath,
       encoding: 'utf8',
+      env: gitEnv(),
       timeout: 5000,
     }).trim();
     const recentCommitCount = parseInt(recentCommitsStr, 10) || 0;
