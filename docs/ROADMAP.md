@@ -295,7 +295,7 @@ No fixed calendar dates — advance by **exit criteria** per phase.
 - **Replace Small Deps**: Internal spinner, semver range parser, tar reader and a minimal YAML subset parser for rules files
 - **Own Parser**: a JavaScript parser and AST walker in `ts/src/lib/js/` replace `acorn`/`acorn-walk`, matching their output
 - **CI Guard**: Fail on any new runtime dependency without sign-off, or when `npm ls --omit=dev` for the CLI is not empty
-- **API and Dashboard**: `node:sqlite` and `fetch` for the databases, own rate limiter and docs serving in Express, own router and chart in the dashboard; Express and React stay *(planned; [#103](https://github.com/kurt-grung/NullVoid/issues/103))*
+- **API and Dashboard**: `node:sqlite` and `fetch` for the databases, own rate limiter and docs serving in Express; Express stays. The React dashboard moved to the website repo as Nuxt pages, which removes React, react-router, recharts and the fontsource packages *(planned; [#103](https://github.com/kurt-grung/NullVoid/issues/103))*
 
 ### **Testing & Quality**
 - **Integration Tests**: Comprehensive integration test coverage

@@ -81,10 +81,9 @@ To deploy a different branch:
 | Service   | Config path                 | Root directory |
 |-----------|-----------------------------|----------------|
 | API       | `/railway.json`             | `/` (default)  |
-| Dashboard | `/railway.dashboard.json`   | `/` (default)  |
 | ML        | `/ml-model/railway.json`    | `ml-model`     |
 
-Set **Config file path** on each Railway service to the row above. The dashboard service must not reuse `/railway.json` (that starts the API). Keep the service **root directory** at the repo root (`/`), not `packages/dashboard`, so workspace installs work. Railway uses Railpack (`.nvmrc` / `engines.node` 24). Do not leave a root `Dockerfile`; Railway auto-selects it and breaks dashboard deploys. Use `docker/Dockerfile` for manual Docker builds.
+Set **Config file path** on each Railway service to the row above. Keep the API service **root directory** at the repo root (`/`) so workspace installs work. Railway uses Railpack (`.nvmrc` / `engines.node` 24). Do not leave a root `Dockerfile`; Railway auto-selects it for every service. Use `docker/Dockerfile` for manual Docker builds.
 
 ## ML model files
 
@@ -103,7 +102,7 @@ To train and include models:
 
 Production API (Railway): `https://nullvoidapi-production.up.railway.app/health` should return `{"ok":true,"platform":"railway"}` when queried with `?platform=1`.
 
-After changing deploy config, confirm GitHub commit statuses **nullvoid - @nullvoid/api** and **nullvoid - dashboard** are green on `main`, or run:
+After changing deploy config, confirm the GitHub commit status **nullvoid - @nullvoid/api** is green on `main`, or run:
 
 ```bash
 bash .github/scripts/verify-production-smoke.sh
@@ -112,7 +111,6 @@ bash .github/scripts/verify-production-smoke.sh
 ## Troubleshooting
 
 - **API build fails**: Run `npm ci && npm run api:build` locally. Railway must use Node 24 (`.nvmrc`, `engines.node`, `nixpacks.toml`). If Nixpacks ignores Node 24, confirm `nodejs_24` in `nixpacks.toml` or switch the service builder to Railpack.
-- **Dashboard deploy fails**: Use `/railway.dashboard.json`, not `/railway.json`. Build needs monorepo root (`npm ci && VITE_BASE=/ npm run dashboard:build`).
 - **ML build fails**: Ensure `requirements.txt` is valid and Python 3.9+ is used.
 - **Database errors**: Verify `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` in the API service.
 - **ML returns "Model not loaded"**: Train the model and commit the JSON artifacts, or accept the default score.

@@ -1,37 +1,15 @@
 # Deployment
 
-## Vercel + Railway (recommended)
+## Railway + website (recommended)
 
-Deploy the **Dashboard** on Vercel and the **API** and **ML service** on Railway. Vercel serves
-only static files: [vercel.json](../vercel.json) proxies `/api/*` to the Railway API, so the
-dashboard calls same-origin `/api` and no Vercel function runs.
-
-### Prerequisites
-
-- [Railway](https://railway.app) – API and ML service deployed (see [RAILWAY.md](RAILWAY.md))
-- [Vercel](https://vercel.com) account
-
-### Setup
-
-1. **Connect the repo to Vercel** at [vercel.com](https://vercel.com)
-   - Import this repository
-   - Vercel uses [vercel.json](../vercel.json) for build config
-
-2. **Point the proxy at your API** – the `/api/(.*)` rewrite in `vercel.json` targets
-   `https://nullvoidapi-production.up.railway.app/api/$1`. Change it if your Railway API has
-   another domain. No `VITE_API_URL` is needed; set it only to make the browser call the API
-   directly (then also set `CORS_ORIGIN` on Railway).
-
-3. **Deploy** – Push to your branch; Vercel builds the dashboard and deploys it. Commits whose message
-   contains `[skip ci]` (such as the weekly ML retrain commits) are not deployed: see
-   `ignoreCommand` in `vercel.json`.
-
-4. **Connect the API to the ML service** – on the Railway API service set `ML_SERVICE_URL` to the
-   ML service's Railway URL (see [RAILWAY.md](RAILWAY.md#4-connect-api-to-ml-optional)).
+The **API** and **ML service** run on Railway (see [Railway (API + ML)](#railway-api--ml) below).
+The dashboard is part of the [NullVoid website](https://github.com/kurt-grung/NullVoid-Website) on Vercel: its `/api/nullvoid/*` server route proxies to the
+Railway API, using `NUXT_NULLVOID_API_URL` (and optionally `NUXT_NULLVOID_API_KEY` and
+`NUXT_NULLVOID_ORG_ID`) from the website's Vercel project.
 
 ### Result
 
-- **Dashboard**: `https://your-app.vercel.app` (Vercel)
+- **Dashboard**: [nullvoid-website.vercel.app/dashboard](https://nullvoid-website.vercel.app/dashboard) (Vercel, website repo)
 - **API**: `https://nullvoidapi-production.up.railway.app` (Railway)
 
 ---
@@ -44,18 +22,18 @@ Run NullVoid in the cloud for demos or development—100% free (60 hours/month),
 
 1. Open the repo on GitHub → **Code** → **Codespaces** → **Create codespace on main**
 2. Wait for the container to build (postCreateCommand runs `npm install`, `pip install`, `npm run build`)
-3. API and Dashboard start automatically (postStartCommand). Open the forwarded port **5174** (Dashboard) in your browser
+3. The API starts automatically (postStartCommand) on the forwarded port **3001**
 
 ### ML Pipeline
 
-The ML page (Export, Train) works in Codespaces. Use SQLite (no Turso needed). Optional: `make serve` for the scoring API on port 8000.
+Export and training (`npm run ml:export`, `npm run ml:train`) work in Codespaces. Use SQLite (no Turso needed). Optional: `make serve` for the scoring API on port 8000.
 
-**Model files (`model.model.json`, `model.calib.json`, `behavioral.model.json`, `behavioral.calib.json`)** are committed as XGBoost JSON with sha256 hashes recorded in `metadata.json` / `behavioral-metadata.json`; no pickle files are used. To retrain, run **Train** on the ML page (or `npm run ml:train` in the repo root); expect roughly one to two minutes. `make serve` loads the verified model from `ml-model/` for local scoring and exits with code 2 if a hash does not match.
+**Model files (`model.model.json`, `model.calib.json`, `behavioral.model.json`, `behavioral.calib.json`)** are committed as XGBoost JSON with sha256 hashes recorded in `metadata.json` / `behavioral-metadata.json`; no pickle files are used. To retrain, run `npm run ml:train` in the repo root; expect roughly one to two minutes. `make serve` loads the verified model from `ml-model/` for local scoring and exits with code 2 if a hash does not match.
 
 ### Notes
 
 - Codespaces is ephemeral—not for 24/7 production
-- For production deployment, use [Vercel + Railway](#vercel--railway-recommended).
+- For production deployment, use [Railway + website](#railway--website-recommended).
 
 ## Railway (API + ML)
 
@@ -69,4 +47,4 @@ See **[docs/RAILWAY.md](RAILWAY.md)** for full setup: creating the project, addi
 |-----------------------|--------------------------------------------------|
 | `TURSO_DATABASE_URL`  | Turso database URL (e.g. `libsql://your-db.turso.io`) |
 | `TURSO_AUTH_TOKEN`    | Turso auth token                                 |
-| `CORS_ORIGIN`         | (Optional) Restrict CORS, e.g. `https://your-app.vercel.app`. Default `*` |
+| `CORS_ORIGIN`         | (Optional) Restrict CORS to origins that call the API from the browser. The website dashboard calls it from its server, so it does not need an entry. Default `*` |

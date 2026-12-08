@@ -6,17 +6,17 @@
 
 ## Switching the API back to Vercel
 
-The Vercel setup is kept, not deleted. [`vercel.full.json`](../vercel.full.json) is the config
-that ran the dashboard, the Nitro API and the ML model as three Vercel services. Vercel only reads
-`vercel.json`, so switching is a file swap:
+The Vercel setup is kept, not deleted. [`vercel.full.json`](../vercel.full.json) runs the Nitro
+API and the ML model as two Vercel services (the dashboard now lives in the website repo). Vercel
+only reads `vercel.json`, so switching is:
 
 ```bash
-cp vercel.json vercel.dashboard.json   # optional: keep the dashboard-only config
 cp vercel.full.json vercel.json
 ```
 
-Commit and push; the next deployment builds all three services. To switch back, restore the
-dashboard-only `vercel.json` (it is also in git history).
+Commit and push to a Vercel project connected to this repo; the next deployment builds both
+services. Then point the website's `NUXT_NULLVOID_API_URL` at that deployment. To switch back,
+delete `vercel.json` again.
 
 Before you switch, keep in mind:
 
