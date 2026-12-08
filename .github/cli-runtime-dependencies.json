@@ -1,0 +1,5 @@
+{
+  "_comment": "The published nullvoid CLI (ts/package.json) has no runtime dependencies (#100). Adding one needs a reviewed change to this file, with an exact version pin.",
+  "dependencies": [],
+  "optionalDependencies": []
+}

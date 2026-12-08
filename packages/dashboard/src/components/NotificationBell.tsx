@@ -1,21 +1,17 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Bell } from '../icons/geist-icons'
 import { getScans, type ScanSummary } from '../api'
+import { useVisibleInterval } from '../hooks/useVisibleInterval'
 
 export default function NotificationBell() {
   const [recent, setRecent] = useState<ScanSummary[]>([])
   const [seenAt, setSeenAt] = useState(() => Number(localStorage.getItem('nullvoid-notifications-seen') ?? '0'))
 
-  useEffect(() => {
-    const poll = () => {
-      getScans(undefined, undefined, 10)
-        .then((r) => setRecent(r.scans))
-        .catch(() => setRecent([]))
-    }
-    poll()
-    const id = setInterval(poll, 30000)
-    return () => clearInterval(id)
-  }, [])
+  useVisibleInterval(() => {
+    getScans(undefined, undefined, 10)
+      .then((r) => setRecent(r.scans))
+      .catch(() => setRecent([]))
+  }, 30000)
 
   const unread = recent.filter((s) => {
     const t = new Date(s.completedAt ?? s.createdAt).getTime()

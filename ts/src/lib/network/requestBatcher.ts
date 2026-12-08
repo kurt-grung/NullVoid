@@ -115,12 +115,12 @@ export class RequestBatcher {
       });
     }, this.config.maxWaitTime);
 
+    // The timer is deliberately not unref'd. Requests queued here have not
+    // opened a socket yet, so this timer can be the only thing keeping the
+    // event loop alive: unref'd, a scan whose last pending work is IoC
+    // lookups would exit before they start and lose their results. It holds
+    // the process for at most maxWaitTime.
     this.batchTimers.set(batchKey, timer);
-
-    // Don't keep process alive
-    if (timer.unref) {
-      timer.unref();
-    }
   }
 
   /**

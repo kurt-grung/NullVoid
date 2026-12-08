@@ -4,29 +4,18 @@
     "dashboard": {
       "root": "packages/dashboard",
       "framework": "vite",
+      "ignoreCommand": "git log -1 --pretty=%B | grep -qF '[skip ci]'",
       "installCommand": "cd ../.. && npm ci",
       "buildCommand": "cd ../.. && VITE_BASE=/ npm run dashboard:build",
       "outputDirectory": "dist",
       "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
-    },
-    "api": {
-      "root": "packages/api",
-      "framework": "express",
-      "entrypoint": "src/index.ts",
-      "installCommand": "cd ../.. && npm ci",
-      "buildCommand": "cd ../.. && npm run api:build",
-      "bindings": [
-        { "type": "service", "service": "ml-model", "format": "url", "env": "ML_SERVICE_URL" }
-      ]
-    },
-    "ml-model": {
-      "root": "ml-model",
-      "framework": "fastapi",
-      "entrypoint": "serve:app"
     }
   },
   "rewrites": [
-    { "source": "/api/(.*)", "destination": { "service": "api" } },
+    {
+      "source": "/api/(.*)",
+      "destination": "https://nullvoidapi-production.up.railway.app/api/$1"
+    },
     { "source": "/(.*)", "destination": { "service": "dashboard" } }
   ]
 }

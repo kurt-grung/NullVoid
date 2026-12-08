@@ -185,6 +185,24 @@ NullVoid aims to be the most comprehensive and accurate static analysis security
 - **Opt-in Only**: CLI `--deep`, API `deep: true`, dashboard toggle; static analysis stays the default
 - **Replaces the old VM sandbox**: the removed `vm`-based sandbox was never called by scans and Node's `vm` is not a security boundary
 
+#### **Slopsquatting Detection** *(planned; [#101](https://github.com/kurt-grung/NullVoid/issues/101))*
+- **Hallucinated Name Corpus**: Package names AI models commonly invent, refreshed regularly
+- **Newcomer Signals**: Flag a match that is also new, has few versions or downloads, no repository, or an unknown publisher
+- **Plausible-but-new Names**: Popular names plus generic suffixes (`-utils`, `-helper`, `-sdk`)
+- **`SLOPSQUATTING` Threat**: Feeds the risk score and names the closest real package; builds on typosquatting ([#53](https://github.com/kurt-grung/NullVoid/issues/53))
+
+#### **AI Slop Package Signal** *(planned; [#98](https://github.com/kurt-grung/NullVoid/issues/98))*
+- **Low-value Generated Content**: Boilerplate README and code that don't match the package name or description
+- **Bulk Publishing**: Many near-identical packages from one publisher in a short window
+- **Non-existent APIs**: Code that imports modules or calls functions that don't exist
+- **`AI_SLOP_PACKAGE` Threat**: Low/medium; raises the score only alongside other signals
+
+#### **Recursive Self-Improvement of Detection** *(planned; [#99](https://github.com/kurt-grung/NullVoid/issues/99))*
+- **Feedback Capture**: Confirmed, dismissed and false-positive findings from CLI, API, dashboard and VS Code
+- **Candidate Changes**: Proposed updates to `rules/`, risk weights and ML thresholds
+- **Evaluation Gate**: Accepted only if detection improves on a pinned benchmark without more false positives
+- **Guardrails**: Human approval, reversible and logged changes, untrusted feedback quarantined against poisoning
+
 ---
 
 ## 🤖 **AI/ML Integration & Blockchain Features** — *Implemented*
@@ -271,6 +289,14 @@ No fixed calendar dates — advance by **exit criteria** per phase.
 - **Error Handling**: Comprehensive error handling improvements
 - **Logging Enhancement**: Structured logging with different levels and formats
 
+### **Zero-Dependency Minimalism**
+- **CLI** ✅ **Done** ([#100](https://github.com/kurt-grung/NullVoid/issues/100)): the published `nullvoid` package has no runtime dependencies
+- **Built-ins First**: `fetch` instead of `axios`/`node-fetch`, `util.parseArgs` instead of `commander`
+- **Replace Small Deps**: Internal spinner, semver range parser, tar reader and a minimal YAML subset parser for rules files
+- **Own Parser**: a JavaScript parser and AST walker in `ts/src/lib/js/` replace `acorn`/`acorn-walk`, matching their output
+- **CI Guard**: Fail on any new runtime dependency without sign-off, or when `npm ls --omit=dev` for the CLI is not empty
+- **API and Dashboard**: `node:sqlite` and `fetch` for the databases, own rate limiter and docs serving in Express, own router and chart in the dashboard; Express and React stay *(planned; [#103](https://github.com/kurt-grung/NullVoid/issues/103))*
+
 ### **Testing & Quality**
 - **Integration Tests**: Comprehensive integration test coverage
 - **Performance Tests**: Benchmarking and performance regression tests
@@ -313,6 +339,10 @@ No fixed calendar dates — advance by **exit criteria** per phase.
 - **Core Open Source**: Core scanning engine remains open source
 - **Plugin Ecosystem**: Plugin ecosystem for extensibility
 - **API Access**: Free API access for open source projects
+
+### **Contribution Policy**
+- **Disable Pull Requests** *(planned; [#97](https://github.com/kurt-grung/NullVoid/issues/97))*: Enforce the no-external-PR policy in GitHub settings or an auto-close workflow; keep dependency bot PRs
+- **No AI Slop** *(planned; [#98](https://github.com/kurt-grung/NullVoid/issues/98))*: Unverified AI-generated issues and security reports are closed; security reports need a working proof of concept
 
 ### **Enterprise Strategy**
 - **Enterprise Features**: Premium enterprise features and support

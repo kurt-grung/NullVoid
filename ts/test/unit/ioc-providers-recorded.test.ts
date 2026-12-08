@@ -8,7 +8,9 @@ jest.mock('../../src/lib/providers/fetchWithTimeout');
 
 import { useRecordedHttp } from '../helpers/recordedHttp';
 import { createNpmAdvisoriesProvider } from '../../src/lib/providers/npmAdvisories';
-import { createGHSAProvider } from '../../src/lib/providers/ghsa';
+import { createGHSAProvider, resetGHSAWarnings } from '../../src/lib/providers/ghsa';
+import { fetchWithTimeout } from '../../src/lib/providers/fetchWithTimeout';
+import { logger } from '../../src/lib/logger';
 import { createCVEProvider } from '../../src/lib/providers/cve';
 import { createSnykProvider } from '../../src/lib/providers/snyk';
 import { providerFetch } from '../../src/lib/providers/providerHttpClient';
@@ -19,40 +21,88 @@ beforeEach(() => http.reset());
 
 describe('npm advisories provider', () => {
   const provider = createNpmAdvisoriesProvider({ enabled: true, timeout: 1000 });
+  const BULK = 'registry.npmjs.org/-/npm/v1/security/advisories/bulk';
 
-  it('maps advisories to IoC results and filters by version', async () => {
-    http.on('registry.npmjs.org/-/npm/v1/security/advisories', 'npm-advisories-lodash');
+  it('posts the package and version to the bulk endpoint and maps the advisories', async () => {
+    http.on(BULK, 'npm-bulk-lodash');
 
-    const all = await provider.query({ packageName: 'lodash' });
-    expect(all.results).toHaveLength(2);
-    expect(all.results.map((r) => r.vulnerabilityId)).toEqual(['CVE-2020-8203', 'CVE-2019-10744']);
-    expect(all.results[0]).toMatchObject({
+    const r = await provider.query({ packageName: 'lodash', version: '4.17.15' });
+    expect(http.calls).toHaveLength(1);
+    expect(http.calls[0]?.method).toBe('POST');
+    expect(JSON.parse(http.calls[0]?.body ?? '{}')).toEqual({ lodash: ['4.17.15'] });
+    expect(r.metadata.error).toBeUndefined();
+
+    // The fixture's last entry (<4.17.12) does not cover 4.17.15 and is dropped locally.
+    expect(r.results.map((x) => x.vulnerabilityId)).toEqual([
+      'GHSA-35jh-r3h4-6jhm',
+      'GHSA-p6mc-m468-83gw',
+      'GHSA-29mw-wpgm-hmr9',
+    ]);
+    expect(r.results[1]).toMatchObject({
       packageName: 'lodash',
+      version: '4.17.15',
+      title: 'Prototype Pollution in lodash',
       severity: 'HIGH',
-      affectedVersions: '<4.17.19',
+      affectedVersions: '>=3.7.0 <4.17.19',
       source: 'npm',
+      cvss: { baseScore: 7.4, version: '3.1' },
+      references: ['https://github.com/advisories/GHSA-p6mc-m468-83gw'],
+      providerData: { advisoryId: 1106920, ghsaId: 'GHSA-p6mc-m468-83gw' },
     });
-    expect(all.results[1]?.severity).toBe('CRITICAL');
-
-    // 4.17.15: in <4.17.19 but not in <4.17.12
-    const v = await provider.query({ packageName: 'lodash', version: '4.17.15' });
-    expect(v.results.map((r) => r.vulnerabilityId)).toEqual(['CVE-2020-8203']);
-
-    const fixed = await provider.query({ packageName: 'lodash', version: '4.17.21' });
-    expect(fixed.results).toHaveLength(0);
-    expect(http.calls.every((c) => c.url.includes('package=lodash'))).toBe(true);
+    expect(r.results[2]?.severity).toBe('MEDIUM'); // "moderate"
   });
 
-  it('treats 404 as no advisories, not an error', async () => {
-    http.on('registry.npmjs.org', 'http-404');
-    const r = await provider.query({ packageName: 'nothing-here' });
+  it('returns no results when the bulk endpoint lists nothing for the version', async () => {
+    http.on(BULK, { body: {} });
+    const r = await provider.query({ packageName: 'lodash', version: '4.18.1' });
     expect(r.results).toEqual([]);
     expect(r.metadata.error).toBeUndefined();
   });
 
-  it('reports other HTTP errors in metadata and returns no results', async () => {
-    http.on('registry.npmjs.org', 'http-429');
+  it('normalises declared versions before sending them', async () => {
+    http.on(BULK, { body: {} });
+    await provider.query({ packageName: 'lodash', version: 'v4.17.15' });
+    await provider.query({ packageName: 'lodash', version: '4.17' });
+    expect(http.calls.map((c) => JSON.parse(c.body ?? '{}'))).toEqual([
+      { lodash: ['4.17.15'] },
+      { lodash: ['4.17.0'] },
+    ]);
+  });
+
+  it('asks about every published version when no version is given', async () => {
+    http.on('registry.npmjs.org/lodash', {
+      body: { versions: { '4.17.11': {}, '4.17.15': {}, '4.17.21': {} } },
+    });
+    http.on(BULK, 'npm-bulk-lodash');
+
     const r = await provider.query({ packageName: 'lodash' });
+    expect(http.calls[0]?.url).toBe('https://registry.npmjs.org/lodash');
+    expect(JSON.parse(http.calls[1]?.body ?? '{}')).toEqual({
+      lodash: ['4.17.11', '4.17.15', '4.17.21'],
+    });
+    // No version to filter on: everything the endpoint returned is kept.
+    expect(r.results).toHaveLength(4);
+    expect(r.results[3]).toMatchObject({ severity: 'CRITICAL', version: 'unknown' });
+  });
+
+  it('encodes scoped package names when listing versions', async () => {
+    http.on('registry.npmjs.org/@scope%2Fpkg', 'http-404');
+    const r = await provider.query({ packageName: '@scope/pkg' });
+    expect(http.calls[0]?.url).toBe('https://registry.npmjs.org/@scope%2Fpkg');
+    expect(r.results).toEqual([]);
+    expect(http.calls).toHaveLength(1);
+  });
+
+  it('reports a 404 from the advisory endpoint as an error instead of "no advisories"', async () => {
+    http.on(BULK, 'http-404');
+    const r = await provider.query({ packageName: 'lodash', version: '4.17.15' });
+    expect(r.results).toEqual([]);
+    expect(r.metadata.error).toMatch(/404/);
+  });
+
+  it('reports other HTTP errors in metadata and returns no results', async () => {
+    http.on(BULK, 'http-429');
+    const r = await provider.query({ packageName: 'lodash', version: '4.17.15' });
     expect(r.results).toEqual([]);
     expect(r.metadata.error).toMatch(/429/);
   });
@@ -66,32 +116,72 @@ describe('npm advisories provider', () => {
 });
 
 describe('GHSA provider', () => {
-  it('posts a GraphQL query and maps advisories per vulnerable range', async () => {
-    http.on('api.github.com/graphql', 'ghsa-minimist');
-    const provider = createGHSAProvider({ enabled: true, apiKey: 'ghp_test', timeout: 1000 });
+  const REST = 'api.github.com/advisories';
 
-    const r = await provider.query({ packageName: 'minimist', version: '1.2.5' });
-    expect(http.calls[0]?.method).toBe('POST');
-    expect(JSON.parse(http.calls[0]?.body ?? '{}')).toMatchObject({
-      variables: { packageName: 'minimist' },
-    });
-    expect(r.results.length).toBeGreaterThanOrEqual(1);
-    expect(r.results[0]).toMatchObject({
-      packageName: 'minimist',
-      severity: 'CRITICAL',
+  beforeEach(() => resetGHSAWarnings());
+
+  it('queries the REST advisory API without a token and maps the advisories', async () => {
+    http.on(REST, 'ghsa-rest-lodash');
+    const provider = createGHSAProvider({ enabled: true, apiKey: '', timeout: 1000 });
+
+    const r = await provider.query({ packageName: 'lodash', version: '4.17.15' });
+    expect(http.calls).toHaveLength(1);
+    expect(http.calls[0]?.method).toBe('GET');
+    expect(http.calls[0]?.url).toBe(
+      'https://api.github.com/advisories?ecosystem=npm&affects=lodash%404.17.15&per_page=100'
+    );
+    expect(r.metadata.error).toBeUndefined();
+
+    // The withdrawn advisory is dropped; sibling packages (lodash-es, lodash.set…)
+    // listed on the same advisories are not reported against lodash.
+    expect(r.results.map((x) => x.vulnerabilityId)).toEqual(['CVE-2026-4800', 'CVE-2020-8203']);
+    expect(r.results.every((x) => x.packageName === 'lodash')).toBe(true);
+    expect(r.results[1]).toMatchObject({
+      version: '4.17.15',
+      title: 'Prototype Pollution in lodash',
+      severity: 'HIGH',
+      affectedVersions: '>= 3.7.0, < 4.17.19',
+      fixedVersions: ['4.17.19'],
       source: 'ghsa',
+      cvss: { version: '3.1', baseScore: 7.4 },
+      cve: { id: 'CVE-2020-8203' },
+      providerData: { ghsaId: 'GHSA-p6mc-m468-83gw', reviewed: true },
     });
-    expect(r.results[0]?.vulnerabilityId).toMatch(/GHSA-xvch-5gv4-984h|CVE-2021-44906/);
-    expect(r.results[0]?.cvss?.baseScore).toBe(9.8);
+    expect(r.results[1]?.references[0]).toBe('https://github.com/advisories/GHSA-p6mc-m468-83gw');
   });
 
-  it('surfaces a 403 as a rate-limit error', async () => {
-    http.on('api.github.com/graphql', 'ghsa-rate-limit');
-    const provider = createGHSAProvider({ enabled: true, timeout: 1000 });
+  it('drops advisories whose range does not include the version', async () => {
+    http.on(REST, 'ghsa-rest-lodash');
+    const provider = createGHSAProvider({ enabled: true, apiKey: '', timeout: 1000 });
+    const r = await provider.query({ packageName: 'lodash', version: '4.17.20' });
+    expect(r.results.map((x) => x.vulnerabilityId)).toEqual(['CVE-2026-4800']);
+  });
+
+  it('sends the token as a bearer header when one is configured', async () => {
+    http.on(REST, { body: [] });
+    const provider = createGHSAProvider({ enabled: true, apiKey: 'ghp_test', timeout: 1000 });
+    const spy = fetchWithTimeout as unknown as jest.Mock;
+    await provider.query({ packageName: 'lodash' });
+    const options = spy.mock.calls[spy.mock.calls.length - 1]?.[1] as {
+      headers: Record<string, string>;
+    };
+    expect(options.headers['Authorization']).toBe('Bearer ghp_test');
+    expect(http.calls[0]?.url).toContain('affects=lodash&');
+  });
+
+  it('surfaces a 403 as a rate-limit error and warns once per process', async () => {
+    http.on(REST, 'ghsa-rate-limit');
+    const warn = jest.spyOn(logger, 'warn').mockImplementation(() => undefined);
+    const provider = createGHSAProvider({ enabled: true, apiKey: '', timeout: 1000 });
+
     const r = await provider.query({ packageName: 'minimist' });
+    await provider.query({ packageName: 'lodash' });
     expect(r.results).toEqual([]);
     expect(r.metadata.error).toMatch(/rate limit/i);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls[0]?.[0])).toMatch(/GITHUB_TOKEN/);
     expect((await provider.getHealth()).healthy).toBe(false);
+    warn.mockRestore();
   });
 });
 

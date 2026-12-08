@@ -4,7 +4,8 @@
  * Migrated from JavaScript to TypeScript with enhanced type safety
  */
 
-import { DETECTION_PATTERNS } from './config';
+import * as fs from 'fs';
+import * as path from 'path';
 
 /**
  * Detection options interface
@@ -27,91 +28,118 @@ export interface DetectionResult {
 }
 
 /**
- * Check if a given package name or file path belongs to NullVoid's own codebase
- * @param packageName - Package name or file path to check
+ * Folders, relative to a NullVoid root, that hold NullVoid's own code.
+ * Test fixtures and the benchmark corpus are deliberately not listed: they are
+ * malicious samples that must still be scanned.
+ */
+const OWN_CODE_DIRS = {
+  // An installed nullvoid package (node_modules/nullvoid or a global install)
+  package: ['dist', 'src/lib', 'src/bin', 'src/scan.ts', 'src/colors.ts', 'src/types'],
+  // The NullVoid monorepo checkout
+  monorepo: [
+    'ts/dist',
+    'ts/src/lib',
+    'ts/src/bin',
+    'ts/src/scan.ts',
+    'ts/src/colors.ts',
+    'ts/src/types',
+    'packages/api/src',
+    'packages/api/server',
+    'packages/api/.output',
+    'packages/dashboard/src',
+    'packages/vscode-extension/src',
+    'ml-model',
+    'scripts',
+    'api',
+  ],
+};
+
+function readPackageName(dir: string): string | undefined {
+  try {
+    const pkg = JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')) as {
+      name?: unknown;
+    };
+    return typeof pkg.name === 'string' ? pkg.name : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function realPath(p: string): string {
+  try {
+    return fs.realpathSync(p);
+  } catch {
+    return path.resolve(p);
+  }
+}
+
+let ownCodeDirs: string[] | undefined;
+
+/**
+ * The real folders that hold this running copy of NullVoid. Found from the
+ * module's own location, so a scanned package cannot claim to be NullVoid by
+ * file name or by a path that merely contains "nullvoid".
+ */
+function getOwnCodeDirs(): string[] {
+  if (ownCodeDirs) return ownCodeDirs;
+  ownCodeDirs = [];
+
+  let dir = __dirname;
+  let packageRoot: string | undefined;
+  for (let i = 0; i < 6; i++) {
+    if (readPackageName(dir) === 'nullvoid') {
+      packageRoot = realPath(dir);
+      break;
+    }
+    const parent = path.dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+  if (!packageRoot) return ownCodeDirs;
+
+  const repoRoot = path.dirname(packageRoot);
+  if (readPackageName(repoRoot) === 'nullvoid-monorepo') {
+    ownCodeDirs = OWN_CODE_DIRS.monorepo.map((d) => path.join(repoRoot, d));
+  } else {
+    ownCodeDirs = OWN_CODE_DIRS.package.map((d) => path.join(packageRoot, d));
+  }
+  return ownCodeDirs;
+}
+
+/**
+ * Check whether a file belongs to the running NullVoid installation or its
+ * repository. Only the file's real location counts: a file in a scanned package
+ * is never NullVoid's own code, whatever it is called.
+ * @param filePath - File path to check (package names never match)
  * @returns True if this is NullVoid's own code
  */
-export function isNullVoidCode(packageName: string): boolean {
-  if (!packageName || typeof packageName !== 'string') {
+export function isNullVoidCode(filePath: string): boolean {
+  if (!filePath || typeof filePath !== 'string') {
+    return false;
+  }
+  if (!path.isAbsolute(filePath) && !filePath.includes('/') && !filePath.includes('\\')) {
     return false;
   }
 
-  // Extract filename for more precise matching
-  const fileName = packageName.split('/').pop() || packageName.split('\\').pop() || packageName;
-
-  // Check for specific NullVoid project files
-  const nullVoidFiles = DETECTION_PATTERNS.NULLVOID_FILES;
-
-  // Check if filename matches NullVoid files
-  if (nullVoidFiles.includes(fileName)) {
-    return true;
+  const resolved = realPath(filePath);
+  if (resolved.split(path.sep).includes('node_modules')) {
+    // Dependencies of the checkout are scanned like any other package, unless the
+    // file is inside the installed nullvoid package itself.
+    return getOwnCodeDirs().some(
+      (dir) => dir.split(path.sep).includes('node_modules') && isInside(resolved, dir)
+    );
   }
+  return getOwnCodeDirs().some((dir) => isInside(resolved, dir));
+}
 
-  // Check for NullVoid directory structure (more specific)
-  if (
-    packageName.includes('/NullVoid/') &&
-    (packageName.includes('/NullVoid/lib/') ||
-      packageName.includes('/NullVoid/bin/') ||
-      packageName.includes('/NullVoid/scripts/') ||
-      packageName.includes('/NullVoid/src/') ||
-      packageName.includes('/NullVoid/ml-model/') ||
-      packageName.includes('/NullVoid/scan.js') ||
-      packageName.includes('/NullVoid/scan.ts') ||
-      packageName.includes('/NullVoid/package.json'))
-  ) {
-    return true;
-  }
+function isInside(file: string, dir: string): boolean {
+  const rel = path.relative(dir, file);
+  return rel === '' || (!!rel && !rel.startsWith('..') && !path.isAbsolute(rel));
+}
 
-  if (
-    packageName.includes('\\NullVoid\\') &&
-    (packageName.includes('\\NullVoid\\lib\\') ||
-      packageName.includes('\\NullVoid\\bin\\') ||
-      packageName.includes('\\NullVoid\\scripts\\') ||
-      packageName.includes('\\NullVoid\\src\\') ||
-      packageName.includes('\\NullVoid\\ml-model\\') ||
-      packageName.includes('\\NullVoid\\scan.js') ||
-      packageName.includes('\\NullVoid\\scan.ts') ||
-      packageName.includes('\\NullVoid\\package.json'))
-  ) {
-    return true;
-  }
-
-  // Check for TypeScript source files in NullVoid project (more specific)
-  if (packageName.includes('/NullVoid/src/') || packageName.includes('\\NullVoid\\src\\')) {
-    return true;
-  }
-
-  // NullVoid repo structure (only when path suggests this repo)
-  const isNullVoidRepo = packageName.includes('NullVoid') || packageName.includes('nullvoid');
-  if (
-    isNullVoidRepo &&
-    (packageName.includes('/ts/src/') ||
-      packageName.includes('\\ts\\src\\') ||
-      packageName.includes('/js/lib/') ||
-      packageName.includes('\\js\\lib\\') ||
-      packageName.includes('/ml-model/') ||
-      packageName.includes('\\ml-model\\') ||
-      packageName.includes('packages/vscode-extension/') ||
-      packageName.includes('packages\\vscode-extension\\') ||
-      packageName.includes('packages/dashboard/') ||
-      packageName.includes('packages\\dashboard\\') ||
-      packageName.includes('packages/api/') ||
-      packageName.includes('packages\\api\\') ||
-      packageName.includes('/api/index.js') ||
-      packageName.includes('\\api\\index.js'))
-  ) {
-    return true;
-  }
-
-  // Vercel serverless entry (api/index.js) at repo root - whitelist when not in node_modules
-  if (
-    (packageName.endsWith('/api/index.js') || packageName.endsWith('\\api\\index.js')) &&
-    !packageName.includes('node_modules')
-  ) {
-    return true;
-  }
-
-  return false;
+/** For tests: forget the cached NullVoid folders. */
+export function resetOwnCodeDirsForTests(): void {
+  ownCodeDirs = undefined;
 }
 
 /**

@@ -1,6 +1,6 @@
 {
   "name": "nullvoid",
-  "version": "2.1.0",
+  "version": "2.3.0",
   "description": "Detect malicious code",
   "main": "dist/scan.js",
   "types": "dist/types/index.d.ts",
@@ -51,26 +51,6 @@
   "engines": {
     "node": ">=20"
   },
-  "dependencies": {
-    "acorn": "^8.15.0",
-    "acorn-walk": "^8.3.4",
-    "axios": "^1.13.5",
-    "commander": "^11.1.0",
-    "js-yaml": "^4.1.1",
-    "node-fetch": "^2.7.0",
-    "ora": "^5.4.1",
-    "semver": "^7.8.6",
-    "tar": "^7.5.7"
-  },
-  "devDependencies": {
-    "@types/js-yaml": "^4.0.9",
-    "@types/node-fetch": "^2.6.13",
-    "@types/semver": "^7.8.0",
-    "@types/tar": "^6.1.13"
-  },
-  "optionalDependencies": {
-    "redis": "^4.7.0"
-  },
   "overrides": {
     "js-yaml": "^4.1.1"
   },
@@ -82,7 +62,7 @@
     "url": "https://github.com/kurt-grung/NullVoid/issues",
     "email": "caterer.01boars@icloud.com"
   },
-  "homepage": "https://github.com/kurt-grung/NullVoid#readme",
+  "homepage": "https://nullvoid-website.vercel.app/",
   "files": [
     "dist/",
     "README.md",
@@ -90,5 +70,8 @@
   ],
   "publishConfig": {
     "access": "public"
+  },
+  "devDependencies": {
+    "redis": "^4.7.1"
   }
 }

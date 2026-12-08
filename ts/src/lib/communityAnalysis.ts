@@ -5,7 +5,7 @@
  * Computes popularityScore, maintenanceScore, and reviewSecurityScore for ML pipeline.
  */
 
-import axios from 'axios';
+import { getJson } from './http';
 import { fetchPackageDocs, analyzeDocsNLP } from './nlpAnalysis';
 
 export interface CommunityConfig {
@@ -54,7 +54,7 @@ export async function fetchNpmDownloads(
   const timeout = config.TIMEOUT_MS ?? DEFAULT_CONFIG.TIMEOUT_MS;
   try {
     const url = `https://api.npmjs.org/downloads/point/last-week/${encodeURIComponent(packageName)}`;
-    const res = await axios.get(url, {
+    const res = await getJson(url, {
       timeout,
       headers: { 'User-Agent': 'NullVoid-Security-Scanner/2.1.0' },
       validateStatus: (s) => s === 200,
@@ -88,7 +88,7 @@ export async function fetchGitHubStars(
       headers['Authorization'] = `Bearer ${config.GITHUB_TOKEN}`;
     }
 
-    const res = await axios.get(`https://api.github.com/repos/${owner}/${repo}`, {
+    const res = await getJson(`https://api.github.com/repos/${owner}/${repo}`, {
       headers,
       timeout,
       validateStatus: (s) => s === 200,
@@ -169,18 +169,14 @@ export async function runCommunityAnalysis(
   const timeout = cfg.TIMEOUT_MS ?? DEFAULT_CONFIG.TIMEOUT_MS;
 
   const [registryRes, downloads, docs] = await Promise.all([
-    axios
-      .get(`https://registry.npmjs.org/${encodeURIComponent(packageName)}`, {
-        timeout,
-        headers: { 'User-Agent': 'NullVoid-Security-Scanner/2.1.0' },
-        validateStatus: (s) => s === 200,
-      })
-      .catch((err: Error) => {
-        console.warn(
-          `[communityAnalysis] Registry fetch failed for ${packageName}: ${err.message}`
-        );
-        return { data: null };
-      }),
+    getJson(`https://registry.npmjs.org/${encodeURIComponent(packageName)}`, {
+      timeout,
+      headers: { 'User-Agent': 'NullVoid-Security-Scanner/2.1.0' },
+      validateStatus: (s) => s === 200,
+    }).catch((err: Error) => {
+      console.warn(`[communityAnalysis] Registry fetch failed for ${packageName}: ${err.message}`);
+      return { data: null };
+    }),
     cfg.USE_DOWNLOADS ? fetchNpmDownloads(packageName, cfg) : Promise.resolve(0),
     fetchPackageDocs(packageName, version, { TIMEOUT_MS: timeout }),
   ]);

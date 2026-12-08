@@ -6,9 +6,28 @@
  */
 
 import { execSync } from 'child_process';
-import { gitEnv } from './gitEnv';
 
 const GIT_TIMEOUT = 10000;
+
+/**
+ * Environment for git child processes. Git hooks export GIT_DIR and related
+ * variables; inherited, they make `git` ignore `cwd` and answer for the
+ * repository that ran the hook (so /tmp looks like a work tree). Analysis
+ * must describe the directory being scanned, so drop them.
+ */
+export function gitEnv(): Record<string, string | undefined> {
+  const env = { ...process.env };
+  for (const key of [
+    'GIT_DIR',
+    'GIT_WORK_TREE',
+    'GIT_INDEX_FILE',
+    'GIT_PREFIX',
+    'GIT_COMMON_DIR',
+  ]) {
+    delete env[key];
+  }
+  return env;
+}
 
 export interface CommitMessagePatterns {
   messages: string[];
@@ -50,9 +69,9 @@ export function getRepoRoot(dir: string): string | null {
   try {
     const root = execSync('git rev-parse --show-toplevel', {
       cwd: dir,
+      env: gitEnv(),
       encoding: 'utf8',
       timeout: GIT_TIMEOUT,
-      env: gitEnv(),
       stdio: ['ignore', 'pipe', 'ignore'],
     }).trim();
     return root || null;
@@ -68,9 +87,9 @@ function git(cmd: string, cwd: string): string | null {
   try {
     return execSync(cmd, {
       cwd,
+      env: gitEnv(),
       encoding: 'utf8',
       timeout: GIT_TIMEOUT,
-      env: gitEnv(),
       stdio: ['ignore', 'pipe', 'ignore'],
     }).trim();
   } catch {

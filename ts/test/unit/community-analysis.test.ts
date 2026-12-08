@@ -9,10 +9,11 @@ import {
   fetchGitHubStars,
   fetchDependentsCount,
 } from '../../src/lib/communityAnalysis';
-import axios from 'axios';
+import * as http from '../../src/lib/http';
 
-jest.mock('axios');
-const mockedAxios = axios as jest.Mocked<typeof axios>;
+jest.mock('../../src/lib/http');
+// Responses only need the fields the code reads.
+const mockedGetJson = http.getJson as unknown as jest.Mock<any, any>;
 
 describe('Community Analysis', () => {
   beforeEach(() => {
@@ -23,11 +24,11 @@ describe('Community Analysis', () => {
     it('should return null when ENABLED is false', async () => {
       const result = await runCommunityAnalysis('lodash', '4.17.21', { ENABLED: false });
       expect(result).toBeNull();
-      expect(mockedAxios.get).not.toHaveBeenCalled();
+      expect(mockedGetJson).not.toHaveBeenCalled();
     });
 
     it('should return null for non-existent package when ENABLED', async () => {
-      mockedAxios.get.mockResolvedValueOnce({ data: null });
+      mockedGetJson.mockResolvedValueOnce({ data: null });
       const result = await runCommunityAnalysis('non-existent-pkg-xyz-12345', '1.0.0', {
         ENABLED: true,
       });
@@ -51,7 +52,7 @@ describe('Community Analysis', () => {
         },
         readme: 'Lodash utilities',
       };
-      mockedAxios.get.mockImplementation((url: string) => {
+      mockedGetJson.mockImplementation((url: string) => {
         if (url.includes('api.npmjs.org/downloads')) {
           return Promise.resolve({ data: { downloads: 5000000 } });
         }
@@ -88,13 +89,13 @@ describe('Community Analysis', () => {
 
   describe('fetchNpmDownloads', () => {
     it('should return 0 when API fails', async () => {
-      mockedAxios.get.mockRejectedValueOnce(new Error('Network error'));
+      mockedGetJson.mockRejectedValueOnce(new Error('Network error'));
       const result = await fetchNpmDownloads('lodash');
       expect(result).toBe(0);
     });
 
     it('should return download count when API succeeds', async () => {
-      mockedAxios.get.mockResolvedValueOnce({ data: { downloads: 12345 } });
+      mockedGetJson.mockResolvedValueOnce({ data: { downloads: 12345 } });
       const result = await fetchNpmDownloads('lodash');
       expect(result).toBe(12345);
     });
@@ -104,11 +105,11 @@ describe('Community Analysis', () => {
     it('should return null for non-GitHub URL', async () => {
       const result = await fetchGitHubStars('https://example.com/owner/repo');
       expect(result).toBeNull();
-      expect(mockedAxios.get).not.toHaveBeenCalled();
+      expect(mockedGetJson).not.toHaveBeenCalled();
     });
 
     it('should return null when API fails', async () => {
-      mockedAxios.get.mockRejectedValueOnce(new Error('Not found'));
+      mockedGetJson.mockRejectedValueOnce(new Error('Not found'));
       const result = await fetchGitHubStars('https://github.com/lodash/lodash');
       expect(result).toBeNull();
     });

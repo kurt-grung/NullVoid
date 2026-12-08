@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 
-import { program, Command, Option } from 'commander';
+import { program, Command, Option } from '../lib/cli';
 import * as path from 'path';
 import * as fs from 'fs';
 import { spawn } from 'child_process';
-import ora from 'ora';
+import ora from '../lib/spinner';
 import { scan } from '../scan';
 import { ScanOptions, ScanResult } from '../types/core';
 import { generateSarifOutput } from '../lib/sarif';
@@ -34,6 +34,8 @@ import {
   getRcScanOptions,
 } from '../lib/config';
 import colors from '../colors';
+import { getBuffer, getJson } from '../lib/http';
+import { readPackageJsonFromTarball } from '../lib/tarball';
 import * as packageJson from '../../package.json';
 
 const REPO_ROOT = path.resolve(__dirname, '../../..');
@@ -735,24 +737,13 @@ program
         tarballPath = resolvedSpec;
         if (!expectedCID) {
           try {
-            const tar = (await import('tar')).default;
-            const tmpDir = (await import('os')).default.tmpdir();
-            const extractDir = path.join(tmpDir, `nullvoid-verify-extract-${Date.now()}`);
-            fs.mkdirSync(extractDir, { recursive: true });
-            await tar.extract({ file: resolvedSpec, cwd: extractDir });
-            const entries = fs.readdirSync(extractDir);
-            const pkgDir = entries.find((e) => fs.statSync(path.join(extractDir, e)).isDirectory());
-            const pkgPath = pkgDir
-              ? path.join(extractDir, pkgDir, 'package.json')
-              : path.join(extractDir, 'package.json');
-            if (fs.existsSync(pkgPath)) {
-              const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+            const pkg = readPackageJsonFromTarball(resolvedSpec);
+            if (pkg) {
               packageName = pkg.name;
               version = pkg.version;
               const nv = pkg.nullvoid?.verification;
               expectedCID = typeof nv === 'string' ? nv : nv?.cid;
             }
-            fs.rmSync(extractDir, { recursive: true, force: true });
           } catch {
             /* ignore */
           }
@@ -770,8 +761,7 @@ program
         version = match && match[2] ? match[2] : 'latest';
 
         const spinner = ora('Fetching package from npm...').start();
-        const axios = (await import('axios')).default;
-        const metaRes = await axios.get(
+        const metaRes = await getJson(
           `https://registry.npmjs.org/${encodeURIComponent(packageName)}`,
           { timeout: 10000 }
         );
@@ -804,10 +794,7 @@ program
           spinner.fail('No tarball URL');
           process.exit(1);
         }
-        const tarballRes = await axios.get(tarballUrl, {
-          responseType: 'arraybuffer',
-          timeout: 60000,
-        });
+        const tarballRes = await getBuffer(tarballUrl, { timeout: 60000 });
         const tmpDir = (await import('os')).default.tmpdir();
         tarballPath = path.join(tmpDir, `nullvoid-verify-${Date.now()}.tgz`);
         fs.writeFileSync(tarballPath, tarballRes.data);
@@ -962,22 +949,11 @@ program
         console.error(colors.red('Error:'), 'Path must be a .tgz tarball. Run "npm pack" first.');
         process.exit(1);
       }
-      const tar = (await import('tar')).default;
-      const tmpDir = (await import('os')).default.tmpdir();
-      const extractDir = path.join(tmpDir, `nullvoid-register-${Date.now()}`);
-      fs.mkdirSync(extractDir, { recursive: true });
-      await tar.extract({ file: resolved, cwd: extractDir });
-      const entries = fs.readdirSync(extractDir);
-      const pkgDir = entries.find((e) => fs.statSync(path.join(extractDir, e)).isDirectory());
-      const pkgPath = pkgDir
-        ? path.join(extractDir, pkgDir, 'package.json')
-        : path.join(extractDir, 'package.json');
-      if (!fs.existsSync(pkgPath)) {
+      const pkg = readPackageJsonFromTarball(resolved);
+      if (!pkg) {
         console.error(colors.red('Error:'), 'No package.json in tarball');
         process.exit(1);
       }
-      const pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
-      fs.rmSync(extractDir, { recursive: true, force: true });
 
       const packageName = pkg.name ?? path.basename(resolved, '.tgz').replace(/\.tar\.gz$/, '');
       const version = pkg.version ?? '1.0.0';
@@ -1067,8 +1043,7 @@ program
 
       let expectedCID = options.cid;
       if (!expectedCID) {
-        const axios = (await import('axios')).default;
-        const metaRes = await axios.get(
+        const metaRes = await getJson(
           `https://registry.npmjs.org/${encodeURIComponent(packageName)}`,
           { timeout: 10000 }
         );
@@ -1256,16 +1231,8 @@ addScanOptions(program).action(async (target: string | undefined, options: CliOp
 // Backward compatibility: "nullvoid scan" command
 addScanOptions(
   program.command('scan').description('Scan for security threats (backward compatibility)')
-).action(async function (
-  this: { opts: () => CliOptions },
-  target: string | undefined,
-  options: CliOptions
-) {
-  const opts = this.opts() as CliOptions;
-  const merged: CliOptions = { ...options, ...opts };
-  // Commander subcommand may not parse --train; fallback to argv check
-  if (process.argv.includes('--train') && !merged.train) merged.train = true;
-  await performScan(target, merged);
+).action(async (target: string | undefined, options: CliOptions) => {
+  await performScan(target, options);
 });
 
 export const EXIT_CLEAN = 0;

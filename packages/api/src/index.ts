@@ -943,7 +943,7 @@ app.get(
       }
     } else {
       serveHint =
-        'ML_SERVICE_URL is unset: on Vercel it comes from the ml-model service binding in vercel.json; locally, run nullvoid serve / make serve on port 8000';
+        'ML_SERVICE_URL is unset: on Railway set it on the API service to the ML service URL; locally, run nullvoid serve / make serve on port 8000';
     }
     res.json({
       available: ML_AVAILABLE,
@@ -1044,8 +1044,8 @@ app.use((err: unknown, _req: Request, res: Response, _next: () => void) => {
 
 module.exports = app;
 
-// Listen only when this file is executed directly.
-if (require.main === module) {
+// Listen when executed directly, or when started through start.mjs (NULLVOID_API_SERVER=express).
+if (require.main === module || process.env['NULLVOID_API_LISTEN'] === '1') {
   app.listen(PORT, () => {
     console.log(`NullVoid API listening on port ${PORT}`);
     startScheduleRunner();

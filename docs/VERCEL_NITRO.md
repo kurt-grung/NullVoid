@@ -1,5 +1,32 @@
 # Vercel + Nitro (Future Phase)
 
+> **Status:** the Nitro port is done (`packages/api/server`), and the API ran on Vercel for a
+> short time. It is back on Railway: synchronous scans and ML cold starts used up the Vercel
+> Hobby Active CPU allowance. See [DEPLOYMENT.md](DEPLOYMENT.md).
+
+## Switching the API back to Vercel
+
+The Vercel setup is kept, not deleted. [`vercel.full.json`](../vercel.full.json) is the config
+that ran the dashboard, the Nitro API and the ML model as three Vercel services. Vercel only reads
+`vercel.json`, so switching is a file swap:
+
+```bash
+cp vercel.json vercel.dashboard.json   # optional: keep the dashboard-only config
+cp vercel.full.json vercel.json
+```
+
+Commit and push; the next deployment builds all three services. To switch back, restore the
+dashboard-only `vercel.json` (it is also in git history).
+
+Before you switch, keep in mind:
+
+- On Hobby the Active CPU allowance is small. To save CPU, drop the `ml-model` service and its
+  binding from `vercel.json` and set `ML_SERVICE_URL` in Vercel to the Railway ML service instead.
+- The API needs `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` in the Vercel project (they are still
+  set there).
+- `npm run nitro:build:vercel -w @nullvoid/api` builds the Vercel output locally
+  (`packages/api/.vercel/output`) if you want to check the build first.
+
 This document outlines how to deploy the NullVoid API to Vercel using Nitro as an optional future phase.
 
 ## Current Limitation

@@ -2,11 +2,13 @@
 
 ## Vercel + Railway (recommended)
 
-Deploy the **Dashboard** on Vercel and the **API** on Railway. The dashboard calls the Railway API over HTTPS.
+Deploy the **Dashboard** on Vercel and the **API** and **ML service** on Railway. Vercel serves
+only static files: [vercel.json](../vercel.json) proxies `/api/*` to the Railway API, so the
+dashboard calls same-origin `/api` and no Vercel function runs.
 
 ### Prerequisites
 
-- [Railway](https://railway.app) – API already deployed (see [RAILWAY.md](RAILWAY.md))
+- [Railway](https://railway.app) – API and ML service deployed (see [RAILWAY.md](RAILWAY.md))
 - [Vercel](https://vercel.com) account
 
 ### Setup
@@ -15,17 +17,17 @@ Deploy the **Dashboard** on Vercel and the **API** on Railway. The dashboard cal
    - Import this repository
    - Vercel uses [vercel.json](../vercel.json) for build config
 
-2. **Add environment variable** in Vercel (Settings → Environment Variables):
+2. **Point the proxy at your API** – the `/api/(.*)` rewrite in `vercel.json` targets
+   `https://nullvoidapi-production.up.railway.app/api/$1`. Change it if your Railway API has
+   another domain. No `VITE_API_URL` is needed; set it only to make the browser call the API
+   directly (then also set `CORS_ORIGIN` on Railway).
 
-   | Variable        | Description                                                                 |
-   |-----------------|-----------------------------------------------------------------------------|
-   | `VITE_API_URL`  | Railway API URL, e.g. `https://nullvoidapi-production.up.railway.app/api`   |
+3. **Deploy** – Push to your branch; Vercel builds the dashboard and deploys it. Commits whose message
+   contains `[skip ci]` (such as the weekly ML retrain commits) are not deployed: see
+   `ignoreCommand` in `vercel.json`.
 
-   Set this for **Production**, **Preview**, and **Development** so all deployments use the Railway API.
-
-3. **Deploy** – Push to your branch; Vercel builds the dashboard and deploys it.
-
-4. **(Optional) Restrict CORS on Railway** – In Railway, add `CORS_ORIGIN` = `https://your-app.vercel.app` to limit API access to your dashboard. Default is `*` (any origin).
+4. **Connect the API to the ML service** – on the Railway API service set `ML_SERVICE_URL` to the
+   ML service's Railway URL (see [RAILWAY.md](RAILWAY.md#4-connect-api-to-ml-optional)).
 
 ### Result
 

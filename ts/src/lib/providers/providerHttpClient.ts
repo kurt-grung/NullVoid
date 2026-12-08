@@ -3,14 +3,14 @@
  * Central HTTP client for IoC providers with optional connection pooling and request batching
  */
 
-import type { RequestInit } from 'node-fetch';
 import type { Agent } from 'http';
 import { NETWORK_OPTIMIZATION_CONFIG } from '../config';
 import { getConnectionPool } from '../network/connectionPool';
 import { getRequestBatcher } from '../network/requestBatcher';
 import { fetchWithTimeout as fetchWithTimeoutImpl } from './fetchWithTimeout';
+import type { FetchInit } from '../http';
 
-export type ProviderFetchOptions = RequestInit & { timeout?: number };
+export type ProviderFetchOptions = FetchInit & { timeout?: number };
 
 /**
  * Build fetch options with connection pool agent when enabled
