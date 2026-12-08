@@ -2,7 +2,7 @@
 
 ## Railway + website (recommended)
 
-The **API** and **ML service** run on Railway (see [Railway (API + ML)](#railway-api--ml) below).
+The **API** runs on Railway (see [Railway (API + ML)](#railway-api--ml) below). The **ML scorer** runs as its own Vercel project (`nullvoid-ml`, root directory `ml-model`), because Railway's free plan cannot add services; the API reaches it through `ML_SERVICE_URL`.
 The dashboard is part of the [NullVoid website](https://github.com/kurt-grung/NullVoid-Website) on Vercel: its `/api/nullvoid/*` server route proxies to the
 Railway API, using `NUXT_NULLVOID_API_URL` (and optionally `NUXT_NULLVOID_API_KEY` and
 `NUXT_NULLVOID_ORG_ID`) from the website's Vercel project.
@@ -37,7 +37,9 @@ Export and training (`npm run ml:export`, `npm run ml:train`) work in Codespaces
 
 ## Railway (API + ML)
 
-Deploy the **API** and **ML** scoring service on [Railway](https://railway.app) with branch-based deployments. Both services run as separate Railway services; the API uses Turso, and the ML service serves risk scores via FastAPI.
+Deploy the **API** on [Railway](https://railway.app) with branch-based deployments; it uses Turso. The ML scorer (FastAPI) can run as a second Railway service or, as in production, as its own Vercel project.
+
+The API service redeploys only when a path in `build.watchPatterns` in [`railway.json`](../railway.json) changes. That list covers the API, the scanner it bundles (`ts/src`), the lockfiles and the deploy config; add a path there if the API starts depending on a new folder.
 
 See **[docs/RAILWAY.md](RAILWAY.md)** for full setup: creating the project, adding API and ML services, configuring branch triggers, and environment variables.
 
@@ -47,4 +49,5 @@ See **[docs/RAILWAY.md](RAILWAY.md)** for full setup: creating the project, addi
 |-----------------------|--------------------------------------------------|
 | `TURSO_DATABASE_URL`  | Turso database URL (e.g. `libsql://your-db.turso.io`) |
 | `TURSO_AUTH_TOKEN`    | Turso auth token                                 |
-| `CORS_ORIGIN`         | (Optional) Restrict CORS to origins that call the API from the browser. The website dashboard calls it from its server, so it does not need an entry. Default `*` |
+| `CORS_ORIGIN`         | Origin allowed to call the API from a browser. Production uses `https://nullvoid-website.vercel.app`; the website dashboard calls the API from its server, so this only limits other sites. Default `*` |
+| `ML_SERVICE_URL`      | Base URL of the ML scorer, e.g. `https://nullvoid-ml.vercel.app`. It overrides `ML_MODEL_URL` in `.nullvoidrc` |
