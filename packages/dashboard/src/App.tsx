@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { BrowserRouter, Routes, Route, NavLink, Link } from 'react-router-dom'
 import { Moon, Sun } from './icons/geist-icons'
+import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/react'
 import { OrgTeamProvider } from './context/OrgTeamContext'
 import Executive from './views/Executive'
@@ -241,6 +242,7 @@ function App() {
           <main className="flex-1 px-8 py-10 max-w-[1200px] mx-auto w-full">
             <AppRoutes />
           </main>
+          <Analytics />
           <SpeedInsights />
         </div>
       </OrgTeamProvider>
