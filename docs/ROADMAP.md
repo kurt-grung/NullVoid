@@ -197,9 +197,14 @@ NullVoid aims to be the most comprehensive and accurate static analysis security
 - **Non-existent APIs**: Code that imports modules or calls functions that don't exist
 - **`AI_SLOP_PACKAGE` Threat**: Low/medium; raises the score only alongside other signals
 
+#### **Regex-based Address Swap Detection** *(planned; [#114](https://github.com/kurt-grung/NullVoid/issues/114))*
+- **Regex Replacement**: Flag `.replace()` / `.replaceAll()` whose pattern is an Ethereum address class, not only a literal address
+- **Stored Patterns**: Cover a regex built first and used later, as the Bitcoin and Tron patterns already do
+- **Low False Positives**: Address validation and masking stay unflagged; malicious and benign fixtures for both
+
 #### **Recursive Self-Improvement of Detection** *(planned; [#99](https://github.com/kurt-grung/NullVoid/issues/99))*
 - **Feedback Capture**: Confirmed, dismissed and false-positive findings from CLI, API, dashboard and VS Code
-- **Candidate Changes**: Proposed updates to `rules/`, risk weights and ML thresholds
+- **Candidate Changes**: Proposed updates to `rules/` and risk weights; model features and thresholds follow the same loop in the ML repository *(planned; [nullvoid-ml#15](https://github.com/kurt-grung/nullvoid-ml/issues/15))*
 - **Evaluation Gate**: Accepted only if detection improves on a pinned benchmark without more false positives
 - **Guardrails**: Human approval, reversible and logged changes, untrusted feedback quarantined against poisoning
 
