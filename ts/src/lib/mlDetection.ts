@@ -443,8 +443,12 @@ async function getModelScoreFromPath(
 async function computeThreatScoreFromModel(
   features: FeatureVector
 ): Promise<{ score: number | null; reasons?: string[]; importance?: Record<string, number> }> {
+  // An explicit ML_SERVICE_URL (the deployed scorer) wins over ML_MODEL_URL from .nullvoidrc,
+  // which points at a local scorer for development
+  const envServiceUrl = process.env['ML_SERVICE_URL']?.replace(/\/$/, '') || null;
+  const modelUrl = envServiceUrl ? `${envServiceUrl}/score` : ML_MODEL_URL;
   const embeddedUrl = resolveEmbeddedMlServiceUrl();
-  const activeUrl = ML_ENSEMBLE_URL ?? ML_MODEL_URL ?? embeddedUrl;
+  const activeUrl = ML_ENSEMBLE_URL ?? envServiceUrl ?? ML_MODEL_URL ?? embeddedUrl;
   if (activeUrl) await checkSchemaVersionOnce(activeUrl);
   if (ML_ENSEMBLE_URL) {
     const result = await fetchModelScoreFromUrl(
@@ -455,11 +459,11 @@ async function computeThreatScoreFromModel(
     );
     if (result.score != null) return result;
   }
-  if (ML_MODEL_URL) {
-    const result = await fetchModelScoreFromUrl(ML_MODEL_URL, features, MODEL_TIMEOUT, ML_EXPLAIN);
+  if (modelUrl) {
+    const result = await fetchModelScoreFromUrl(modelUrl, features, MODEL_TIMEOUT, ML_EXPLAIN);
     if (result.score != null) return result;
   }
-  if (!ML_MODEL_URL && !ML_ENSEMBLE_URL && embeddedUrl) {
+  if (!modelUrl && !ML_ENSEMBLE_URL && embeddedUrl) {
     // embeddedUrl is the service base URL; the scorer lives at /score
     const result = await fetchModelScoreFromUrl(
       `${embeddedUrl}/score`,
