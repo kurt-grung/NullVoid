@@ -1,0 +1,55 @@
+{
+  "_note": "POST registry.npmjs.org/-/npm/v1/security/advisories/bulk {\"lodash\":[\"4.17.15\"]}, recorded 2026-12-05 and trimmed; the last entry is out of range for 4.17.15 on purpose",
+  "body": {
+    "lodash": [
+      {
+        "id": 1106913,
+        "url": "https://github.com/advisories/GHSA-35jh-r3h4-6jhm",
+        "title": "Command Injection in lodash",
+        "severity": "high",
+        "vulnerable_versions": "<4.17.21",
+        "cwe": ["CWE-77", "CWE-94"],
+        "cvss": {
+          "score": 7.2,
+          "vectorString": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H"
+        }
+      },
+      {
+        "id": 1106920,
+        "url": "https://github.com/advisories/GHSA-p6mc-m468-83gw",
+        "title": "Prototype Pollution in lodash",
+        "severity": "high",
+        "vulnerable_versions": ">=3.7.0 <4.17.19",
+        "cwe": ["CWE-770", "CWE-1321"],
+        "cvss": {
+          "score": 7.4,
+          "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:H/A:H"
+        }
+      },
+      {
+        "id": 1108258,
+        "url": "https://github.com/advisories/GHSA-29mw-wpgm-hmr9",
+        "title": "Regular Expression Denial of Service (ReDoS) in lodash",
+        "severity": "moderate",
+        "vulnerable_versions": ">=4.0.0 <4.17.21",
+        "cwe": ["CWE-400", "CWE-1333"],
+        "cvss": {
+          "score": 5.3,
+          "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L"
+        }
+      },
+      {
+        "id": 1067041,
+        "url": "https://github.com/advisories/GHSA-jf85-cpcp-j695",
+        "title": "Prototype Pollution in lodash",
+        "severity": "critical",
+        "vulnerable_versions": "<4.17.12",
+        "cwe": ["CWE-1321"],
+        "cvss": {
+          "score": 9.1,
+          "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N"
+        }
+      }
+    ]
+  }
+}

@@ -187,5 +187,30 @@ describe('RequestBatcher', () => {
       expect(duration).toBeLessThan(5000);
     });
   });
-});
 
+  describe('Process lifetime', () => {
+    it('keeps the process alive until a scheduled batch has started', async () => {
+      const timers: Array<ReturnType<typeof setTimeout>> = [];
+      const realSetTimeout = global.setTimeout;
+      const spy = jest.spyOn(global, 'setTimeout').mockImplementation(((
+        fn: () => void,
+        ms?: number
+      ) => {
+        const t = realSetTimeout(fn, ms);
+        timers.push(t);
+        return t;
+      }) as typeof setTimeout);
+
+      try {
+        const pending = batcher.addRequest('https://example.com/a', { priority: 1 }, async () => 'ok');
+        // A queued request has no socket yet: an unref'd timer would let a
+        // standalone caller exit here and never run the request.
+        expect(timers.length).toBeGreaterThan(0);
+        expect(timers.every((t) => t.hasRef())).toBe(true);
+        await expect(pending).resolves.toBe('ok');
+      } finally {
+        spy.mockRestore();
+      }
+    });
+  });
+});
