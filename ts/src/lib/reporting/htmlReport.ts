@@ -247,7 +247,7 @@ export function generateHtmlReport(
   <main class="wrap">
     <div class="brand">NullVoid</div>
     <div class="eyebrow">Security scan report</div>
-    <h1 class="mono">${escapeHtml(target)}</h1>
+    <h1 class="mono">${escapeHtml(target === '.' || target === './' ? 'Working directory' : target)}</h1>
     <p class="lead">Scanned ${escapeHtml(formatScanTime(scanTime))}</p>
 
     <div class="stats summary">
