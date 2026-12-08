@@ -33,7 +33,7 @@
     "nameSeparatorCount"
   ],
   "feature_schema_version": 2,
-  "training_date": "2026-12-08T09:45:40.072997Z",
+  "training_date": "2026-12-08T10:07:44.193818Z",
   "dataset_size": 14849,
   "class_distribution": {
     "good": 12826,
@@ -610,8 +610,8 @@
     "model_file": "model.model.json",
     "calibration_file": "model.calib.json",
     "sha256": {
-      "model": "6c616aaef24c3cb64d28ccfa01762b440a14b14d45b11bf48f7a5505d5418149",
-      "calibration": "5ca2caecb9b2a29c706f412d29d6ad54a747441a37108edb17c792f1d0eb1f2e"
+      "model": "1a79ef68cf30899f1562b9983c36d84f84cdb9738f9b611ffa5c075b642fefb3",
+      "calibration": "bc05d877da04d7ba8d9a13e7690272d09a74fdda4ac31869497c43a9c6ed6ee5"
     }
   }
 }
