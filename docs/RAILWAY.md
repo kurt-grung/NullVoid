@@ -43,6 +43,10 @@ Both services run as separate Railway services in the same project. You can depl
 
 ### 3. Add the ML service
 
+Railway's free plan cannot add services to an existing project. The scorer can instead run as its own Vercel project: import this repo with **Root Directory** `ml-model` (framework FastAPI; `ml-model/app.py` is the entrypoint). Then skip to step 4 and set `ML_SERVICE_URL` to that project's production URL. The API waits up to 15 s for the scorer, which covers a serverless cold start.
+
+To run it on Railway instead:
+
 1. Click **+ New** → **GitHub Repo** (or **Empty Service**)
 2. Select the same repo
 3. For the ML service:

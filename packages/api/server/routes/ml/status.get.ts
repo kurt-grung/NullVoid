@@ -1,5 +1,5 @@
 import { defineHandler } from 'nitro';
-import { ML_AVAILABLE } from '../../utils/config';
+import { ML_AVAILABLE, ML_SERVICE_TIMEOUT_MS } from '../../utils/config';
 
 /** GET /ml/status - ML command availability and scorer service health */
 export default defineHandler(async () => {
@@ -10,7 +10,7 @@ export default defineHandler(async () => {
   let serveNote: string | undefined;
   if (mlServiceUrl) {
     try {
-      const r = await fetch(`${mlServiceUrl}/health`, { signal: AbortSignal.timeout(3000) });
+      const r = await fetch(`${mlServiceUrl}/health`, { signal: AbortSignal.timeout(ML_SERVICE_TIMEOUT_MS) });
       serveAvailable = r.ok;
       if (!r.ok) serveHint = `ML service at ${mlServiceUrl} returned ${r.status}`;
       else {
