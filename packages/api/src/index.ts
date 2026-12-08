@@ -770,6 +770,7 @@ app.get('/health', (req: Request, res: Response) => {
 
 /** ML commands - only available when API runs locally or on Railway (not on Vercel) */
 const ML_AVAILABLE = process.env['VERCEL'] !== '1';
+const ML_SERVICE_TIMEOUT_MS = 15000; // a serverless scorer can take several seconds to cold-start
 const ROOT = path.resolve(__dirname, '../../..');
 
 async function runMlCommand(cmd: string): Promise<{ stdout: string; stderr: string }> {
@@ -921,7 +922,7 @@ app.get(
     let serveNote: string | undefined;
     if (mlServiceUrl) {
       try {
-        const r = await fetch(`${mlServiceUrl}/health`, { signal: AbortSignal.timeout(3000) });
+        const r = await fetch(`${mlServiceUrl}/health`, { signal: AbortSignal.timeout(ML_SERVICE_TIMEOUT_MS) });
         serveAvailable = r.ok;
         if (!r.ok) serveHint = `ML service at ${mlServiceUrl} returned ${r.status}`;
         else {
@@ -967,7 +968,7 @@ app.get(
       return;
     }
     try {
-      const r = await fetch(`${mlServiceUrl}/drift`, { signal: AbortSignal.timeout(4000) });
+      const r = await fetch(`${mlServiceUrl}/drift`, { signal: AbortSignal.timeout(ML_SERVICE_TIMEOUT_MS) });
       if (!r.ok) {
         res.status(502).json({ error: `ML service drift endpoint returned ${r.status}` });
         return;

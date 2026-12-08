@@ -31,7 +31,7 @@ import {
 } from './anomalyDetection';
 import { NLP_CONFIG, COMMUNITY_CONFIG, TRUST_CONFIG } from './config';
 
-const BEHAVIORAL_MODEL_TIMEOUT = 5000;
+const BEHAVIORAL_MODEL_TIMEOUT = 15000;
 
 const PRIVATE_IP_PATTERN =
   /^(localhost|127\.|10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.|169\.254\.|::1|fd[0-9a-f]{2}:)/i;

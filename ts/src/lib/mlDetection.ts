@@ -46,7 +46,7 @@ const ML_ENSEMBLE_URL = ML_CFG.ML_ENSEMBLE_URL || null;
 const ML_MODEL_PATH = ML_CFG.ML_MODEL_PATH || null;
 const ML_EXPLAIN = ML_CFG.ML_EXPLAIN === true;
 const COMMIT_PATTERN_ENABLED = ML_CFG.COMMIT_PATTERN_ANALYSIS !== false;
-const MODEL_TIMEOUT = ML_CFG.MODEL_TIMEOUT ?? 5000;
+const MODEL_TIMEOUT = ML_CFG.MODEL_TIMEOUT ?? 15000;
 const PREDICTIVE_THRESHOLD = ML_CFG.ML_PREDICTIVE_THRESHOLD ?? 0.4;
 
 /** One-time schema version check against the remote ML service */
@@ -64,7 +64,7 @@ async function checkSchemaVersionOnce(serviceUrl: string): Promise<void> {
           hostname: u.hostname,
           port: u.port || (u.protocol === 'https:' ? 443 : 80),
           path: u.pathname,
-          timeout: 3000,
+          timeout: 15000,
         },
         (res) => {
           let data = '';

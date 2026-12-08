@@ -14,6 +14,8 @@ export const isRailway = !!(
 
 /** ML commands - only available when API runs locally or on Railway (not on Vercel) */
 export const ML_AVAILABLE = process.env['VERCEL'] !== '1';
+/** How long to wait for the ML service; a scorer on serverless hosting can take several seconds to cold-start */
+export const ML_SERVICE_TIMEOUT_MS = 15000;
 
 /**
  * Monorepo root (where ml-model/ and ts/dist live). The Express app derived this from
