@@ -1,8 +1,8 @@
 /**
  * Canonical ML feature key order for dependency and behavioral XGBoost models.
- * Source of truth: ml-model/feature-keys.json, which the Python training and
- * serving code reads. ml-feature-keys.json is a copy that ships in the npm
- * package; a unit test keeps the two identical.
+ * Source of truth: ml-feature-keys.json, which ships in the npm package. The
+ * training and scoring code in the nullvoid-ml repository keeps an identical
+ * copy (feature-keys.json); change both together.
  */
 
 import manifest from './ml-feature-keys.json';

@@ -3,8 +3,8 @@
  * the packages a scan touched.
  *
  * The label is the scanner's own verdict, not ground truth, so every row is
- * tagged `source: scanner-threats` / `scanner-clean`; ml-model/train.py drops
- * such rows unless --allow-scanner-labels is passed (see ml-model/README.md).
+ * tagged `source: scanner-threats` / `scanner-clean`; the training code in
+ * nullvoid-ml drops such rows unless --allow-scanner-labels is passed.
  */
 
 import * as fs from 'fs';

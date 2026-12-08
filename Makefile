@@ -1,4 +1,4 @@
-.PHONY: all help build dev test lint install serve train ml-serve ml-train kill
+.PHONY: all help build dev test lint install
 
 all: help
 
@@ -11,9 +11,6 @@ help:
 	@echo "  make test       - Run tests"
 	@echo "  make lint       - Run linter"
 	@echo "  make install    - Install dependencies"
-	@echo "  make serve      - Start ML model server via nullvoid serve (port 8000)"
-	@echo "  make train      - Train ML model via nullvoid train"
-	@echo "  make kill       - Kill ML server (8000)"
 	@echo ""
 
 build:
@@ -30,18 +27,3 @@ lint:
 
 install:
 	npm install
-
-serve:
-	node ts/dist/bin/nullvoid.js serve --port 8000
-
-train:
-	node ts/dist/bin/nullvoid.js train --input train.jsonl --output-dir .
-
-# Backward-compatible aliases
-ml-serve: serve
-
-ml-train: train
-
-kill:
-	@-lsof -ti :8000 | xargs kill -9 2>/dev/null; true
-	@echo "Killed processes on port 8000"

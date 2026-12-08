@@ -1,6 +1,6 @@
 # What NullVoid detects
 
-How the scanner finds malicious code, what it looks for and what it has caught. For the ML side see [../ml-model/README.md](../ml-model/README.md).
+How the scanner finds malicious code, what it looks for and what it has caught. The ML models are trained in the [nullvoid-ml](https://github.com/kurt-grung/nullvoid-ml) repository.
 
 ## What NullVoid Detects
 
@@ -213,7 +213,7 @@ NullVoid can use trained XGBoost models for threat scoring:
 
 When configured, scans send feature vectors to the models and incorporate scores into threat detection. Optional `ML_EXPLAIN` enables human-readable reasons and feature importance.
 
-**Setup:** See [ML Training Pipeline](#-ml-training-pipeline) for the full pipeline (`nullvoid export` → `scan --train` → `nullvoid train` → `nullvoid serve`).
+**Setup:** point `ML_SERVICE_URL` (or `ML_MODEL_URL` below) at a scorer. The models are trained and served from the [nullvoid-ml](https://github.com/kurt-grung/nullvoid-ml) repository.
 
 Configure via `.nullvoidrc` or environment:
 
@@ -248,7 +248,7 @@ Configure via `.nullvoidrc` or environment:
 
 Or: `export NULLVOID_ML_MODEL_URL=http://localhost:8000/score`
 
-See [ml-model/README.md](../ml-model/README.md) for training and API details.
+Training and the scorer API are documented in [nullvoid-ml](https://github.com/kurt-grung/nullvoid-ml).
 
 ### Configuration
 

@@ -5,7 +5,7 @@ import {
   publishTimestamps,
   PUBLISH_HISTORY_FEATURE_KEYS,
 } from '../../src/lib/publishHistory';
-import manifest from '../../../ml-model/feature-keys.json';
+import manifest from '../../src/lib/ml-feature-keys.json';
 
 const DAY = 24 * 60 * 60 * 1000;
 
