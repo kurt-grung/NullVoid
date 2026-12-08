@@ -7,9 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.4.0] - 2026-12-08
+
+### Changed
+
+- The HTML report (`nullvoid --format html`) has a new look matching the NullVoid website: dark theme, stat tiles for threats, packages, files, duration and risk score, risk bars per category, and threats sorted by severity with severity badges (#107). It stays a single self-contained file, with a light print stylesheet. The SOC 2 / ISO 27001 mappings are unchanged.
+- Calls to the ML scorer wait up to 15 seconds instead of 3 to 5, so a scorer on serverless hosting can finish a cold start (#108).
+
+### Fixed
+
+- npm and GHSA advisory lookups work again (#104). Both providers called endpoints that changed upstream and reported every package as clean; npm now uses the bulk advisory endpoint that `npm audit` uses, and GHSA the GitHub REST advisories API, which works without a token (set `GITHUB_TOKEN` for a higher rate limit). A request batcher timer that could drop queued lookups is fixed.
+- An explicit `ML_SERVICE_URL` now takes precedence over `ML_MODEL_URL` from `.nullvoidrc`, so hosted scans get an ML score when a local config points at `localhost` (#109).
+- Git history analysis ignores `GIT_DIR` and related variables inherited from git hooks, so it describes the scanned directory rather than the repository running the hook (#104).
+
 ### Removed
 
-- The React dashboard (`packages/dashboard`), its Playwright tests, `vercel.json` and `railway.dashboard.json`. The dashboard is now part of the [NullVoid website](https://github.com/kurt-grung/NullVoid-Website) at [nullvoid-website.vercel.app/dashboard](https://nullvoid-website.vercel.app/dashboard) (#103). `npm run test:e2e` runs the API scan-lifecycle tests only, and `make` with no target prints help.
+- The React dashboard (`packages/dashboard`), its Playwright tests, `vercel.json` and `railway.dashboard.json`. The dashboard is now part of the [NullVoid website](https://github.com/kurt-grung/NullVoid-Website) at [nullvoid-website.vercel.app/dashboard](https://nullvoid-website.vercel.app/dashboard) (#103).
 
 ## [2.3.0] - 2026-12-05
 
