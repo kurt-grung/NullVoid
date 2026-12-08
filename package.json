@@ -23,9 +23,8 @@
     "test:unit": "cd ts && npm run test:unit",
     "test:integration": "cd ts && npm run test:integration",
     "test:performance": "cd ts && npm run test:performance",
-    "test:e2e": "npm run test:e2e:api && npm run test:e2e:dashboard",
+    "test:e2e": "npm run test:e2e:api",
     "test:e2e:api": "npm run test -w @nullvoid/api -- --testPathPatterns=scan-lifecycle",
-    "test:e2e:dashboard": "playwright test -c packages/dashboard/playwright.config.ts",
     "test:watch": "cd ts && npm run test:watch",
     "test:coverage": "cd ts && npm run test:coverage --",
     "scan": "node ts/dist/scan.js",
@@ -46,13 +45,11 @@
     "ml:train-ensemble": "cd ml-model && python3 train-ensemble.py --input train.jsonl",
     "api:build": "turbo run build --filter=@nullvoid/api",
     "api:start": "turbo run build --filter=@nullvoid/api && node packages/api/start.mjs",
-    "dashboard:dev": "turbo run dev --filter=dashboard",
-    "dashboard:build": "turbo run build --filter=dashboard",
     "ml:scan": "node ts/dist/bin/nullvoid.js scan",
     "badge": "node scripts/generate-badge.js",
     "badge:running": "node -e \"require('./scripts/generate-badge.js').setRunningBadge()\"",
     "badge:update": "npm run badge && git add README.md && git commit -m 'chore: Update dynamic test badge' || true",
-    "lint": "npm run lint -w nullvoid && npm run lint -w dashboard",
+    "lint": "npm run lint -w nullvoid",
     "lint:fix": "cd ts && npm run lint:fix",
     "format": "prettier --write \"ts/src/**/*.ts\"",
     "format:check": "prettier --check \"ts/src/**/*.ts\"",
@@ -85,7 +82,6 @@
   "devDependencies": {
     "@eslint/js": "^9.39.1",
     "@jest/globals": "^30.2.0",
-    "@playwright/test": "^1.55.0",
     "@types/jest": "^30.0.0",
     "@types/node": "^24.10.1",
     "@typescript-eslint/eslint-plugin": "^8.48.0",
@@ -107,9 +103,6 @@
     "ts/src/**/*.ts": [
       "prettier --write",
       "eslint --fix --config ts/eslint.config.mjs"
-    ],
-    "packages/dashboard/**/*.{ts,tsx}": [
-      "eslint --fix --config packages/dashboard/eslint.config.js"
     ]
   },
   "overrides": {

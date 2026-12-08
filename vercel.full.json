@@ -2,14 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "ignoreCommand": "git log -1 --pretty=%B | grep -qF '[skip ci]'",
   "services": {
-    "dashboard": {
-      "root": "packages/dashboard",
-      "framework": "vite",
-      "installCommand": "cd ../.. && npm ci",
-      "buildCommand": "cd ../.. && VITE_BASE=/ npm run dashboard:build",
-      "outputDirectory": "dist",
-      "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
-    },
     "api": {
       "root": "packages/api",
       "framework": "nitro",
@@ -26,7 +18,6 @@
     }
   },
   "rewrites": [
-    { "source": "/api/(.*)", "destination": { "service": "api" } },
-    { "source": "/(.*)", "destination": { "service": "dashboard" } }
+    { "source": "/api/(.*)", "destination": { "service": "api" } }
   ]
 }

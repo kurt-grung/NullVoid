@@ -1,6 +1,6 @@
 # Developing NullVoid
 
-Building from source, the TypeScript workspace, Makefile targets, the dashboard and API, and performance notes. Contribution rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
+Building from source, the TypeScript workspace, Makefile targets, the API, and performance notes. Contribution rules are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Install and run
 
@@ -51,7 +51,7 @@ make install && make build && make test
 
 ### Try in GitHub Codespaces
 
-Run NullVoid (including the ML pipeline) in the cloud—no local install. Click **Code** → **Codespaces** → **Create codespace on main**. After the container builds, API and Dashboard start automatically. Open the forwarded port **5174** (Dashboard). Use the ML page to export features and train models. See [docs/DEPLOYMENT.md](DEPLOYMENT.md#github-codespaces-demo) for details.
+Run NullVoid (including the ML pipeline) in the cloud—no local install. Click **Code** → **Codespaces** → **Create codespace on main**. After the container builds, the API starts automatically on the forwarded port **3001**. Use `npm run ml:export` and `npm run ml:train` to export features and train models. See [docs/DEPLOYMENT.md](DEPLOYMENT.md#github-codespaces-demo) for details.
 
 ## TypeScript Support
 
@@ -84,16 +84,15 @@ npm run build:watch
 ### Makefile targets
 | Target | Description |
 |--------|-------------|
-| `make` | Start dashboard (default) |
+| `make` | Show the available targets (default) |
 | `make build` | Build TypeScript scanner and packages |
 | `make build-api` | Build API package |
 | `make api` | Start API (Nitro, port 3001; see [API server](#api-server)) |
-| `make dashboard` | Start dashboard dev server (port 5174) |
 | `make dev` | Start scanner in dev mode |
 | `make test` | Run tests |
 | `make lint` | Run linter |
 | `make install` | Install dependencies |
-| `make kill` | Stop API, dashboard, and ML server (ports 3001, 5174, 8000) |
+| `make kill` | Stop API and ML server (ports 3001, 8000) |
 | `make serve` | Start ML model server (port 8000) |
 | `make train` | Train ML model |
 
@@ -110,8 +109,8 @@ Express app is kept as an option: same routes, env vars and port (3001 unless `P
 | Dev with reload | `npm run dev -w @nullvoid/api` | `npm run dev:express -w @nullvoid/api` |
 
 The API is not deployed on Vercel: scans run synchronously and the ML service loads its models
-on every cold start, which used up the Vercel Hobby Active CPU allowance. Vercel serves only the
-dashboard and proxies `/api/*` to the Railway API (see [DEPLOYMENT.md](DEPLOYMENT.md)).
+on every cold start, which used up the Vercel Hobby Active CPU allowance. The API runs on Railway
+(see [DEPLOYMENT.md](DEPLOYMENT.md)).
 `npm run nitro:build:vercel -w @nullvoid/api` still builds the Vercel output, and
 [`vercel.full.json`](../vercel.full.json) holds the full Vercel config to switch back to (see
 [VERCEL_NITRO.md](VERCEL_NITRO.md#switching-the-api-back-to-vercel)).
@@ -123,28 +122,14 @@ against Nitro.
 
 ### Dashboard
 
-The web dashboard provides a UI for scans, compliance, reports, and ML commands.
-
-```bash
-# Terminal 1: Start API (required for dashboard)
-make api
-
-# Terminal 2: Start dashboard
-make dashboard
-# Open http://localhost:5174
-```
-
-| Page | Description |
-|------|-------------|
-| **Executive** | Overview: scan counts, threats, severity distribution, top packages |
-| **Scans** | Run scans, view recent scans, link to scan details |
-| **Compliance** | Control coverage (C/I/A), gap analysis for SOC 2 / ISO 27001 |
-| **Reports** | View HTML or download Markdown reports for completed scans |
-| **ML** | Run export/train for dependency confusion and behavioral models (API must run locally) |
+The web dashboard (scans, compliance, reports, trends, search, ML, schedules) is part of
+the [NullVoid website](https://github.com/kurt-grung/NullVoid-Website) and is served at [nullvoid-website.vercel.app/dashboard](https://nullvoid-website.vercel.app/dashboard). It calls this API through the
+website's `/api/nullvoid` proxy. To use it against a local API, run `make api` here and start the
+website with `NUXT_NULLVOID_API_URL=http://localhost:3001`.
 
 - **Reports**: `GET /api/report/:scanId?format=html|markdown&compliance=soc2|iso27001`
 - **API Docs**: Swagger UI at `http://localhost:3001/api-docs`; OpenAPI JSON at `/api-docs.json`
-- **Stop all**: `make kill` stops API, dashboard, and ML server
+- **Stop all**: `make kill` stops the API and ML server
 
 ### ML Model (optional)
 See [ML Training Pipeline](#-ml-training-pipeline) above for the full setup. Quick reference:
