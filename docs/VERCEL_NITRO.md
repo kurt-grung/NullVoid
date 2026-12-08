@@ -21,7 +21,7 @@ delete `vercel.json` again.
 Before you switch, keep in mind:
 
 - On Hobby the Active CPU allowance is small. To save CPU, drop the `ml-model` service and its
-  binding from `vercel.json` and set `ML_SERVICE_URL` in Vercel to the Railway ML service instead.
+  binding from `vercel.json` and set `ML_SERVICE_URL` in Vercel to the standalone ML scorer (`https://nullvoid-ml.vercel.app`) instead.
 - The API needs `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` in the Vercel project (they are still
   set there).
 - `npm run nitro:build:vercel -w @nullvoid/api` builds the Vercel output locally
