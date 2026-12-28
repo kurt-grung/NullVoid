@@ -1,0 +1,541 @@
+{
+  "status": 200,
+  "body": {
+    "resultsPerPage": 6,
+    "startIndex": 0,
+    "totalResults": 6,
+    "format": "NVD_CVE",
+    "version": "2.0",
+    "timestamp": "2026-12-28T12:00:00.000",
+    "vulnerabilities": [
+      {
+        "cve": {
+          "id": "CVE-2016-8709",
+          "sourceIdentifier": "talos-cna@cisco.com",
+          "published": "2017-02-10T17:59:00.137",
+          "lastModified": "2026-06-17T00:54:51.463",
+          "vulnStatus": "Modified",
+          "descriptions": [
+            {
+              "lang": "en",
+              "value": "A remote out of bound write / memory corruption vulnerability exists in the PDF parsing functionality of Nitro Pro 10. A specially crafted PDF file can cause a vulnerability resulting in potential memory corruption. An attacker can send the victim a specific PDF file to trigger this vulnerability."
+            }
+          ],
+          "metrics": {
+            "cvssMetricV31": [
+              {
+                "source": "nvd@nist.gov",
+                "type": "Primary",
+                "cvssData": {
+                  "version": "3.1",
+                  "vectorString": "CVSS:3.1/AV:L/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+                  "baseScore": 7.8,
+                  "baseSeverity": "HIGH",
+                  "attackVector": "LOCAL",
+                  "attackComplexity": "LOW",
+                  "privilegesRequired": "NONE",
+                  "userInteraction": "REQUIRED",
+                  "scope": "UNCHANGED",
+                  "confidentialityImpact": "HIGH",
+                  "integrityImpact": "HIGH",
+                  "availabilityImpact": "HIGH"
+                },
+                "exploitabilityScore": 1.8,
+                "impactScore": 5.9
+              }
+            ],
+            "cvssMetricV30": [
+              {
+                "source": "talos-cna@cisco.com",
+                "type": "Secondary",
+                "cvssData": {
+                  "version": "3.0",
+                  "vectorString": "CVSS:3.0/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+                  "baseScore": 8.8,
+                  "baseSeverity": "HIGH",
+                  "attackVector": "NETWORK",
+                  "attackComplexity": "LOW",
+                  "privilegesRequired": "NONE",
+                  "userInteraction": "REQUIRED",
+                  "scope": "UNCHANGED",
+                  "confidentialityImpact": "HIGH",
+                  "integrityImpact": "HIGH",
+                  "availabilityImpact": "HIGH"
+                },
+                "exploitabilityScore": 2.8,
+                "impactScore": 5.9
+              }
+            ],
+            "cvssMetricV2": [
+              {
+                "source": "nvd@nist.gov",
+                "type": "Primary",
+                "cvssData": {
+                  "version": "2.0",
+                  "vectorString": "AV:N/AC:M/Au:N/C:P/I:P/A:P",
+                  "baseScore": 6.8,
+                  "accessVector": "NETWORK",
+                  "accessComplexity": "MEDIUM",
+                  "authentication": "NONE",
+                  "confidentialityImpact": "PARTIAL",
+                  "integrityImpact": "PARTIAL",
+                  "availabilityImpact": "PARTIAL"
+                },
+                "baseSeverity": "MEDIUM",
+                "exploitabilityScore": 8.6,
+                "impactScore": 6.4,
+                "acInsufInfo": false,
+                "obtainAllPrivilege": false,
+                "obtainUserPrivilege": false,
+                "obtainOtherPrivilege": false,
+                "userInteractionRequired": true
+              }
+            ]
+          },
+          "references": [
+            {
+              "url": "http://www.securityfocus.com/bid/96155",
+              "source": "talos-cna@cisco.com"
+            },
+            {
+              "url": "http://www.talosintelligence.com/reports/TALOS-2016-0218/",
+              "source": "talos-cna@cisco.com"
+            }
+          ],
+          "configurations": [
+            {
+              "nodes": [
+                {
+                  "operator": "OR",
+                  "cpeMatch": [
+                    {
+                      "vulnerable": true,
+                      "criteria": "cpe:2.3:a:gonitro:nitro_pdf_pro:*:*:*:*:*:*:*:*",
+                      "versionEndIncluding": "10.5.9.9",
+                      "matchCriteriaId": "FA0EA2EF-ED94-4330-856D-EAD92A2AB63E"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "cve": {
+          "id": "CVE-2017-7442",
+          "sourceIdentifier": "cve@mitre.org",
+          "published": "2017-08-03T08:29:00.307",
+          "lastModified": "2026-06-17T01:24:21.823",
+          "vulnStatus": "Modified",
+          "descriptions": [
+            {
+              "lang": "en",
+              "value": "Nitro Pro 11.0.3.173 allows remote attackers to execute arbitrary code via saveAs and launchURL calls with directory traversal sequences."
+            }
+          ],
+          "metrics": {
+            "cvssMetricV30": [
+              {
+                "source": "nvd@nist.gov",
+                "type": "Primary",
+                "cvssData": {
+                  "version": "3.0",
+                  "vectorString": "CVSS:3.0/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+                  "baseScore": 8.8,
+                  "baseSeverity": "HIGH",
+                  "attackVector": "NETWORK",
+                  "attackComplexity": "LOW",
+                  "privilegesRequired": "NONE",
+                  "userInteraction": "REQUIRED",
+                  "scope": "UNCHANGED",
+                  "confidentialityImpact": "HIGH",
+                  "integrityImpact": "HIGH",
+                  "availabilityImpact": "HIGH"
+                },
+                "exploitabilityScore": 2.8,
+                "impactScore": 5.9
+              }
+            ],
+            "cvssMetricV2": [
+              {
+                "source": "nvd@nist.gov",
+                "type": "Primary",
+                "cvssData": {
+                  "version": "2.0",
+                  "vectorString": "AV:N/AC:M/Au:N/C:P/I:P/A:P",
+                  "baseScore": 6.8,
+                  "accessVector": "NETWORK",
+                  "accessComplexity": "MEDIUM",
+                  "authentication": "NONE",
+                  "confidentialityImpact": "PARTIAL",
+                  "integrityImpact": "PARTIAL",
+                  "availabilityImpact": "PARTIAL"
+                },
+                "baseSeverity": "MEDIUM",
+                "exploitabilityScore": 8.6,
+                "impactScore": 6.4,
+                "acInsufInfo": false,
+                "obtainAllPrivilege": false,
+                "obtainUserPrivilege": false,
+                "obtainOtherPrivilege": false,
+                "userInteractionRequired": true
+              }
+            ]
+          },
+          "references": [
+            {
+              "url": "http://srcincite.io/advisories/src-2017-0005/",
+              "source": "cve@mitre.org"
+            },
+            {
+              "url": "https://www.exploit-db.com/exploits/42418/",
+              "source": "cve@mitre.org"
+            }
+          ],
+          "configurations": [
+            {
+              "nodes": [
+                {
+                  "operator": "OR",
+                  "cpeMatch": [
+                    {
+                      "vulnerable": true,
+                      "criteria": "cpe:2.3:a:gonitro:nitro_pro:11.0.3.173:*:*:*:*:*:*:*",
+                      "matchCriteriaId": "7DFA95E4-9780-4B0A-9996-95A257C8DE99"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "cve": {
+          "id": "CVE-2014-1701",
+          "sourceIdentifier": "chrome-cve-admin@google.com",
+          "published": "2014-03-16T14:06:45.350",
+          "lastModified": "2026-06-17T00:05:24.310",
+          "vulnStatus": "Modified",
+          "descriptions": [
+            {
+              "lang": "en",
+              "value": "The GenerateFunction function in bindings/scripts/code_generator_v8.pm in Blink, as used in Google Chrome before 33.0.1750.149, does not implement a certain cross-origin restriction for the EventTarget::dispatchEvent function, which allows remote attackers to conduct Universal XSS (UXSS) attacks via vectors involving events."
+            }
+          ],
+          "metrics": {
+            "cvssMetricV2": [
+              {
+                "source": "nvd@nist.gov",
+                "type": "Primary",
+                "cvssData": {
+                  "version": "2.0",
+                  "vectorString": "AV:N/AC:M/Au:N/C:N/I:P/A:N",
+                  "baseScore": 4.3,
+                  "accessVector": "NETWORK",
+                  "accessComplexity": "MEDIUM",
+                  "authentication": "NONE",
+                  "confidentialityImpact": "NONE",
+                  "integrityImpact": "PARTIAL",
+                  "availabilityImpact": "NONE"
+                },
+                "baseSeverity": "MEDIUM",
+                "exploitabilityScore": 8.6,
+                "impactScore": 2.9,
+                "acInsufInfo": false,
+                "obtainAllPrivilege": false,
+                "obtainUserPrivilege": false,
+                "obtainOtherPrivilege": false,
+                "userInteractionRequired": false
+              }
+            ]
+          },
+          "references": [
+            {
+              "url": "http://googlechromereleases.blogspot.com/2014/03/stable-channel-update_11.html",
+              "source": "chrome-cve-admin@google.com"
+            },
+            {
+              "url": "http://lists.opensuse.org/opensuse-security-announce/2014-04/msg00008.html",
+              "source": "chrome-cve-admin@google.com"
+            }
+          ],
+          "configurations": [
+            {
+              "nodes": [
+                {
+                  "operator": "OR",
+                  "cpeMatch": [
+                    {
+                      "vulnerable": true,
+                      "criteria": "cpe:2.3:a:google:chrome:*:*:*:*:*:*:*:*",
+                      "versionEndIncluding": "33.0.1750.146",
+                      "matchCriteriaId": "BC4DDCA3-FC7A-458B-8C0A-8699ACF9CE82"
+                    },
+                    {
+                      "vulnerable": true,
+                      "criteria": "cpe:2.3:a:google:chrome:33.0.1750.0:*:*:*:*:*:*:*",
+                      "matchCriteriaId": "F6B702C2-083D-46B9-9B31-1D974FBE4190"
+                    },
+                    {
+                      "vulnerable": true,
+                      "criteria": "cpe:2.3:a:google:chrome:33.0.1750.1:*:*:*:*:*:*:*",
+                      "matchCriteriaId": "5D4C6EAD-1414-4E1A-8535-31D7DE1B1A63"
+                    },
+                    {
+                      "vulnerable": true,
+                      "criteria": "cpe:2.3:a:google:chrome:33.0.1750.2:*:*:*:*:*:*:*",
+                      "matchCriteriaId": "16C5F36A-63B5-4DCB-93FC-BEFB31E12689"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "cve": {
+          "id": "CVE-2026-102650",
+          "sourceIdentifier": "security-advisories@github.com",
+          "published": "2026-11-06T18:17:37.333",
+          "lastModified": "2026-11-12T22:18:35.610",
+          "vulnStatus": "Awaiting Analysis",
+          "descriptions": [
+            {
+              "lang": "en",
+              "value": "Nuxt Content is the file-based CMS for Nuxt applications, powered by Markdown and Vue components. From 3.0.0 until 3.15.2, the unauthenticated POST /__nuxt_content/:collection/query endpoint accepts an attacker-controlled sql field in src/runtime/api/query.post.ts and permits expensive SQLite expressions. Version 3.0.0 performed no query validation; in affected releases using assertSafeQuery in src/runtime/internal/security.ts, the reported validation gap rejects a short list of SQL command keywords in WHERE clauses but permits function calls including randomblob(), zeroblob(), hex(), and length(). The query reaches the synchronous better-sqlite3 sink in src/runtime/internal/database.server.ts, allowing a single remote request to consume substantial CPU and memory while blocking the Node.js event loop and all concurrent request handling. Fully static prerendered deployments that do not expose the server endpoint are not affected. This issue is fixed in version 3.15.2."
+            }
+          ],
+          "metrics": {
+            "cvssMetricV31": [
+              {
+                "source": "security-advisories@github.com",
+                "type": "Secondary",
+                "cvssData": {
+                  "version": "3.1",
+                  "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+                  "baseScore": 7.5,
+                  "baseSeverity": "HIGH",
+                  "attackVector": "NETWORK",
+                  "attackComplexity": "LOW",
+                  "privilegesRequired": "NONE",
+                  "userInteraction": "NONE",
+                  "scope": "UNCHANGED",
+                  "confidentialityImpact": "NONE",
+                  "integrityImpact": "NONE",
+                  "availabilityImpact": "HIGH"
+                },
+                "exploitabilityScore": 3.9,
+                "impactScore": 3.6
+              }
+            ],
+            "ssvcV203": [
+              {
+                "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+                "ssvcData": {
+                  "timestamp": "2026-11-10T20:00:27.289455Z",
+                  "id": "CVE-2026-102650",
+                  "options": [
+                    {
+                      "exploitation": "poc"
+                    },
+                    {
+                      "automatable": "yes"
+                    },
+                    {
+                      "technicalImpact": "partial"
+                    }
+                  ],
+                  "role": "CISA Coordinator",
+                  "version": "2.0.3"
+                }
+              }
+            ]
+          },
+          "references": [
+            {
+              "url": "https://github.com/nuxt/content/commit/847d523a48e76d861175b325abf0de40dc5864ed",
+              "source": "security-advisories@github.com"
+            },
+            {
+              "url": "https://github.com/nuxt/content/pull/3819",
+              "source": "security-advisories@github.com"
+            }
+          ],
+          "configurations": []
+        }
+      },
+      {
+        "cve": {
+          "id": "CVE-2023-28445",
+          "sourceIdentifier": "security-advisories@github.com",
+          "published": "2023-03-24T00:15:15.653",
+          "lastModified": "2026-06-17T05:47:45.280",
+          "vulnStatus": "Modified",
+          "descriptions": [
+            {
+              "lang": "en",
+              "value": "Deno is a runtime for JavaScript and TypeScript that uses V8 and is built in Rust. Resizable ArrayBuffers passed to asynchronous functions that are shrunk during the asynchronous operation could result in an out-of-bound read/write. It is unlikely that this has been exploited in the wild, as the only version affected is Deno 1.32.0. Deno Deploy users are not affected. The problem has been resolved by disabling resizable ArrayBuffers temporarily in Deno 1.32.1. Deno 1.32.2 will re-enable resizable ArrayBuffers with a proper fix. As a workaround, run with `--v8-flags=--no-harmony-rab-gsab` to disable resizable ArrayBuffers."
+            }
+          ],
+          "metrics": {
+            "cvssMetricV31": [
+              {
+                "source": "security-advisories@github.com",
+                "type": "Secondary",
+                "cvssData": {
+                  "version": "3.1",
+                  "vectorString": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H",
+                  "baseScore": 9.9,
+                  "baseSeverity": "CRITICAL",
+                  "attackVector": "NETWORK",
+                  "attackComplexity": "LOW",
+                  "privilegesRequired": "LOW",
+                  "userInteraction": "NONE",
+                  "scope": "CHANGED",
+                  "confidentialityImpact": "HIGH",
+                  "integrityImpact": "HIGH",
+                  "availabilityImpact": "HIGH"
+                },
+                "exploitabilityScore": 3.1,
+                "impactScore": 6.0
+              }
+            ],
+            "ssvcV203": [
+              {
+                "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+                "ssvcData": {
+                  "timestamp": "2025-02-20T19:14:04.708102Z",
+                  "id": "CVE-2023-28445",
+                  "options": [
+                    {
+                      "exploitation": "none"
+                    },
+                    {
+                      "automatable": "no"
+                    },
+                    {
+                      "technicalImpact": "total"
+                    }
+                  ],
+                  "role": "CISA Coordinator",
+                  "version": "2.0.3"
+                }
+              }
+            ]
+          },
+          "references": [
+            {
+              "url": "https://github.com/denoland/deno/pull/18395",
+              "source": "security-advisories@github.com"
+            },
+            {
+              "url": "https://github.com/denoland/deno/releases/tag/v1.32.1",
+              "source": "security-advisories@github.com"
+            }
+          ],
+          "configurations": [
+            {
+              "nodes": [
+                {
+                  "operator": "OR",
+                  "cpeMatch": [
+                    {
+                      "vulnerable": true,
+                      "criteria": "cpe:2.3:a:deno:deno:1.32.0:*:*:*:*:*:*:*",
+                      "matchCriteriaId": "BE8A38DE-3D64-41AE-A44A-B4E3EFCE97B1"
+                    },
+                    {
+                      "vulnerable": true,
+                      "criteria": "cpe:2.3:a:deno:deno_runtime:0.102.0:*:*:*:*:rust:*:*",
+                      "matchCriteriaId": "078A97CE-CC80-48D7-B07B-2ACCC0C6A808"
+                    },
+                    {
+                      "vulnerable": true,
+                      "criteria": "cpe:2.3:a:deno:serde_v8:0.87.0:*:*:*:*:rust:*:*",
+                      "matchCriteriaId": "01AE0210-6362-4A33-B3BE-E7F7D81BA923"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "cve": {
+          "id": "CVE-2026-72862",
+          "sourceIdentifier": "security-advisories@github.com",
+          "published": "2026-08-10T18:18:53.047",
+          "lastModified": "2026-09-08T20:54:37.790",
+          "vulnStatus": "Deferred",
+          "descriptions": [
+            {
+              "lang": "en",
+              "value": "Dokploy is a free, self-hostable Platform as a Service (PaaS). Prior to 0.29.13, the mariadb.ts, mongo.ts, mysql.ts, postgres.ts, redis.ts, and libsql.ts Dokploy database service deployment functions pass user-controlled dockerImage fields unquoted into docker pull ${dockerImage} shell commands on the remote-server code path. This vulnerability is fixed in 0.29.13."
+            }
+          ],
+          "metrics": {
+            "cvssMetricV31": [
+              {
+                "source": "security-advisories@github.com",
+                "type": "Secondary",
+                "cvssData": {
+                  "version": "3.1",
+                  "vectorString": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H",
+                  "baseScore": 9.9,
+                  "baseSeverity": "CRITICAL",
+                  "attackVector": "NETWORK",
+                  "attackComplexity": "LOW",
+                  "privilegesRequired": "LOW",
+                  "userInteraction": "NONE",
+                  "scope": "CHANGED",
+                  "confidentialityImpact": "HIGH",
+                  "integrityImpact": "HIGH",
+                  "availabilityImpact": "HIGH"
+                },
+                "exploitabilityScore": 3.1,
+                "impactScore": 6.0
+              }
+            ],
+            "ssvcV203": [
+              {
+                "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+                "ssvcData": {
+                  "timestamp": "2026-08-13T18:13:03.402767Z",
+                  "id": "CVE-2026-72862",
+                  "options": [
+                    {
+                      "exploitation": "poc"
+                    },
+                    {
+                      "automatable": "no"
+                    },
+                    {
+                      "technicalImpact": "total"
+                    }
+                  ],
+                  "role": "CISA Coordinator",
+                  "version": "2.0.3"
+                }
+              }
+            ]
+          },
+          "references": [
+            {
+              "url": "https://github.com/Dokploy/dokploy/commit/b24202e69b244f0ece8d2f56e99cad9bb5e1a248",
+              "source": "security-advisories@github.com"
+            },
+            {
+              "url": "https://github.com/Dokploy/dokploy/releases/tag/v0.29.13",
+              "source": "security-advisories@github.com"
+            }
+          ],
+          "configurations": []
+        }
+      }
+    ]
+  }
+}
