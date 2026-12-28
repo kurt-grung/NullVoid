@@ -1,0 +1,603 @@
+{
+  "status": 200,
+  "body": {
+    "resultsPerPage": 4,
+    "startIndex": 0,
+    "totalResults": 4,
+    "format": "NVD_CVE",
+    "version": "2.0",
+    "timestamp": "2026-12-28T12:00:00.000",
+    "vulnerabilities": [
+      {
+        "cve": {
+          "id": "CVE-2019-10744",
+          "sourceIdentifier": "report@snyk.io",
+          "published": "2019-07-26T00:15:11.217",
+          "lastModified": "2026-06-17T02:11:35.247",
+          "vulnStatus": "Modified",
+          "descriptions": [
+            {
+              "lang": "en",
+              "value": "Versions of lodash lower than 4.17.12 are vulnerable to Prototype Pollution. The function defaultsDeep could be tricked into adding or modifying properties of Object.prototype using a constructor payload."
+            }
+          ],
+          "metrics": {
+            "cvssMetricV31": [
+              {
+                "source": "nvd@nist.gov",
+                "type": "Primary",
+                "cvssData": {
+                  "version": "3.1",
+                  "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:H",
+                  "baseScore": 9.1,
+                  "baseSeverity": "CRITICAL",
+                  "attackVector": "NETWORK",
+                  "attackComplexity": "LOW",
+                  "privilegesRequired": "NONE",
+                  "userInteraction": "NONE",
+                  "scope": "UNCHANGED",
+                  "confidentialityImpact": "NONE",
+                  "integrityImpact": "HIGH",
+                  "availabilityImpact": "HIGH"
+                },
+                "exploitabilityScore": 3.9,
+                "impactScore": 5.2
+              }
+            ],
+            "cvssMetricV2": [
+              {
+                "source": "nvd@nist.gov",
+                "type": "Primary",
+                "cvssData": {
+                  "version": "2.0",
+                  "vectorString": "AV:N/AC:L/Au:N/C:N/I:P/A:P",
+                  "baseScore": 6.4,
+                  "accessVector": "NETWORK",
+                  "accessComplexity": "LOW",
+                  "authentication": "NONE",
+                  "confidentialityImpact": "NONE",
+                  "integrityImpact": "PARTIAL",
+                  "availabilityImpact": "PARTIAL"
+                },
+                "baseSeverity": "MEDIUM",
+                "exploitabilityScore": 10.0,
+                "impactScore": 4.9,
+                "acInsufInfo": false,
+                "obtainAllPrivilege": false,
+                "obtainUserPrivilege": false,
+                "obtainOtherPrivilege": false,
+                "userInteractionRequired": false
+              }
+            ]
+          },
+          "references": [
+            {
+              "url": "https://access.redhat.com/errata/RHSA-2019:3024",
+              "source": "report@snyk.io"
+            },
+            {
+              "url": "https://security.netapp.com/advisory/ntap-20191004-0005/",
+              "source": "report@snyk.io"
+            }
+          ],
+          "configurations": [
+            {
+              "nodes": [
+                {
+                  "operator": "OR",
+                  "cpeMatch": [
+                    {
+                      "vulnerable": true,
+                      "criteria": "cpe:2.3:a:lodash:lodash:*:*:*:*:*:node.js:*:*",
+                      "versionEndExcluding": "4.17.12",
+                      "matchCriteriaId": "5C21E48F-F34A-4124-9EF1-C106EB3B2209"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "nodes": [
+                {
+                  "operator": "OR",
+                  "cpeMatch": [
+                    {
+                      "vulnerable": true,
+                      "criteria": "cpe:2.3:a:netapp:active_iq_unified_manager:-:*:*:*:*:linux:*:*",
+                      "matchCriteriaId": "F3E0B672-3E06-4422-B2A4-0BD073AEC2A1"
+                    },
+                    {
+                      "vulnerable": true,
+                      "criteria": "cpe:2.3:a:netapp:active_iq_unified_manager:-:*:*:*:*:vmware_vsphere:*:*",
+                      "matchCriteriaId": "3A756737-1CC4-42C2-A4DF-E1C893B4E2D5"
+                    },
+                    {
+                      "vulnerable": true,
+                      "criteria": "cpe:2.3:a:netapp:active_iq_unified_manager:-:*:*:*:*:windows:*:*",
+                      "matchCriteriaId": "B55E8D50-99B4-47EC-86F9-699B67D473CE"
+                    },
+                    {
+                      "vulnerable": true,
+                      "criteria": "cpe:2.3:a:netapp:service_level_manager:-:*:*:*:*:*:*:*",
+                      "matchCriteriaId": "7081652A-D28B-494E-94EF-CA88117F23EE"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "nodes": [
+                {
+                  "operator": "OR",
+                  "cpeMatch": [
+                    {
+                      "vulnerable": true,
+                      "criteria": "cpe:2.3:a:redhat:virtualization_manager:4.3:*:*:*:*:*:*:*",
+                      "matchCriteriaId": "9FA1A18F-D997-4121-A01B-FD9B3BF266CF"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "nodes": [
+                {
+                  "operator": "OR",
+                  "cpeMatch": [
+                    {
+                      "vulnerable": true,
+                      "criteria": "cpe:2.3:a:oracle:banking_extensibility_workbench:14.3.0:*:*:*:*:*:*:*",
+                      "matchCriteriaId": "EABAFD73-150F-4DFE-B721-29EB4475D979"
+                    },
+                    {
+                      "vulnerable": true,
+                      "criteria": "cpe:2.3:a:oracle:banking_extensibility_workbench:14.4.0:*:*:*:*:*:*:*",
+                      "matchCriteriaId": "DE57039D-E2EE-4014-A7B1-D7380D26098E"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "nodes": [
+                {
+                  "operator": "OR",
+                  "cpeMatch": [
+                    {
+                      "vulnerable": true,
+                      "criteria": "cpe:2.3:a:f5:big-ip_access_policy_manager:*:*:*:*:*:*:*:*",
+                      "versionStartIncluding": "12.1.0",
+                      "versionEndExcluding": "12.1.5.2",
+                      "matchCriteriaId": "EE0532FA-7B7B-46B3-AB10-0920034A7E43"
+                    },
+                    {
+                      "vulnerable": true,
+                      "criteria": "cpe:2.3:a:f5:big-ip_access_policy_manager:*:*:*:*:*:*:*:*",
+                      "versionStartIncluding": "13.1.0",
+                      "versionEndExcluding": "13.1.3.4",
+                      "matchCriteriaId": "592327AA-BCC4-4CD0-82C6-EA739F049E82"
+                    },
+                    {
+                      "vulnerable": true,
+                      "criteria": "cpe:2.3:a:f5:big-ip_access_policy_manager:*:*:*:*:*:*:*:*",
+                      "versionStartIncluding": "14.1.0",
+                      "versionEndExcluding": "14.1.2.5",
+                      "matchCriteriaId": "2980BE62-6B8C-4E2A-B4EF-38A23E1CCD21"
+                    },
+                    {
+                      "vulnerable": true,
+                      "criteria": "cpe:2.3:a:f5:big-ip_access_policy_manager:*:*:*:*:*:*:*:*",
+                      "versionStartIncluding": "15.0.0",
+                      "versionEndExcluding": "15.0.1.4",
+                      "matchCriteriaId": "E9170095-A9BB-4D24-9925-39256D7CE2C6"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "cve": {
+          "id": "CVE-2021-23337",
+          "sourceIdentifier": "report@snyk.io",
+          "published": "2021-02-15T13:15:12.560",
+          "lastModified": "2026-10-08T22:17:07.363",
+          "vulnStatus": "Modified",
+          "descriptions": [
+            {
+              "lang": "en",
+              "value": "Lodash versions prior to 4.17.21 are vulnerable to Command Injection via the template function."
+            }
+          ],
+          "metrics": {
+            "cvssMetricV31": [
+              {
+                "source": "report@snyk.io",
+                "type": "Secondary",
+                "cvssData": {
+                  "version": "3.1",
+                  "vectorString": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H",
+                  "baseScore": 7.2,
+                  "baseSeverity": "HIGH",
+                  "attackVector": "NETWORK",
+                  "attackComplexity": "LOW",
+                  "privilegesRequired": "HIGH",
+                  "userInteraction": "NONE",
+                  "scope": "UNCHANGED",
+                  "confidentialityImpact": "HIGH",
+                  "integrityImpact": "HIGH",
+                  "availabilityImpact": "HIGH"
+                },
+                "exploitabilityScore": 1.2,
+                "impactScore": 5.9
+              }
+            ],
+            "cvssMetricV2": [
+              {
+                "source": "nvd@nist.gov",
+                "type": "Primary",
+                "cvssData": {
+                  "version": "2.0",
+                  "vectorString": "AV:N/AC:L/Au:S/C:P/I:P/A:P",
+                  "baseScore": 6.5,
+                  "accessVector": "NETWORK",
+                  "accessComplexity": "LOW",
+                  "authentication": "SINGLE",
+                  "confidentialityImpact": "PARTIAL",
+                  "integrityImpact": "PARTIAL",
+                  "availabilityImpact": "PARTIAL"
+                },
+                "baseSeverity": "MEDIUM",
+                "exploitabilityScore": 8.0,
+                "impactScore": 6.4,
+                "acInsufInfo": false,
+                "obtainAllPrivilege": false,
+                "obtainUserPrivilege": false,
+                "obtainOtherPrivilege": false,
+                "userInteractionRequired": false
+              }
+            ],
+            "ssvcV203": [
+              {
+                "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+                "ssvcData": {
+                  "timestamp": "2026-10-08T21:08:30.418276Z",
+                  "id": "CVE-2021-23337",
+                  "options": [
+                    {
+                      "exploitation": "none"
+                    },
+                    {
+                      "automatable": "yes"
+                    },
+                    {
+                      "technicalImpact": "total"
+                    }
+                  ],
+                  "role": "CISA Coordinator",
+                  "version": "2.0.3"
+                }
+              }
+            ]
+          },
+          "references": [
+            {
+              "url": "https://cert-portal.siemens.com/productcert/pdf/ssa-637483.pdf",
+              "source": "report@snyk.io"
+            },
+            {
+              "url": "https://github.com/lodash/lodash/blob/ddfd9b11a0126db2302cb70ec9973b66baec0975/lodash.js%23L14851",
+              "source": "report@snyk.io"
+            }
+          ],
+          "configurations": [
+            {
+              "nodes": [
+                {
+                  "operator": "OR",
+                  "cpeMatch": [
+                    {
+                      "vulnerable": true,
+                      "criteria": "cpe:2.3:a:lodash:lodash:*:*:*:*:*:node.js:*:*",
+                      "versionEndExcluding": "4.17.21",
+                      "matchCriteriaId": "D51E96E4-8E0F-4B1D-ACAD-DB726036467F"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "nodes": [
+                {
+                  "operator": "OR",
+                  "cpeMatch": [
+                    {
+                      "vulnerable": true,
+                      "criteria": "cpe:2.3:a:oracle:banking_corporate_lending_process_management:14.2.0:*:*:*:*:*:*:*",
+                      "matchCriteriaId": "0CF9A061-2421-426D-9854-0A4E55B2961D"
+                    },
+                    {
+                      "vulnerable": true,
+                      "criteria": "cpe:2.3:a:oracle:banking_corporate_lending_process_management:14.3.0:*:*:*:*:*:*:*",
+                      "matchCriteriaId": "F95EDC3D-54BB-48F9-82F2-7CCF335FCA78"
+                    },
+                    {
+                      "vulnerable": true,
+                      "criteria": "cpe:2.3:a:oracle:banking_corporate_lending_process_management:14.5.0:*:*:*:*:*:*:*",
+                      "matchCriteriaId": "B72B735F-4E52-484A-9C2C-23E6E2070385"
+                    },
+                    {
+                      "vulnerable": true,
+                      "criteria": "cpe:2.3:a:oracle:banking_credit_facilities_process_management:14.2.0:*:*:*:*:*:*:*",
+                      "matchCriteriaId": "8B36A1D4-F391-4EE3-9A65-0A10568795BA"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "nodes": [
+                {
+                  "operator": "OR",
+                  "cpeMatch": [
+                    {
+                      "vulnerable": true,
+                      "criteria": "cpe:2.3:a:netapp:active_iq_unified_manager:-:*:*:*:*:linux:*:*",
+                      "matchCriteriaId": "F3E0B672-3E06-4422-B2A4-0BD073AEC2A1"
+                    },
+                    {
+                      "vulnerable": true,
+                      "criteria": "cpe:2.3:a:netapp:active_iq_unified_manager:-:*:*:*:*:vmware_vsphere:*:*",
+                      "matchCriteriaId": "3A756737-1CC4-42C2-A4DF-E1C893B4E2D5"
+                    },
+                    {
+                      "vulnerable": true,
+                      "criteria": "cpe:2.3:a:netapp:active_iq_unified_manager:-:*:*:*:*:windows:*:*",
+                      "matchCriteriaId": "B55E8D50-99B4-47EC-86F9-699B67D473CE"
+                    },
+                    {
+                      "vulnerable": true,
+                      "criteria": "cpe:2.3:a:netapp:cloud_manager:-:*:*:*:*:*:*:*",
+                      "matchCriteriaId": "197D0D80-6702-4B61-B681-AFDBA7D69067"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "nodes": [
+                {
+                  "operator": "OR",
+                  "cpeMatch": [
+                    {
+                      "vulnerable": true,
+                      "criteria": "cpe:2.3:a:siemens:sinec_ins:*:*:*:*:*:*:*:*",
+                      "versionEndExcluding": "1.0",
+                      "matchCriteriaId": "C89891C1-DFD7-4E1F-80A9-7485D86A15B5"
+                    },
+                    {
+                      "vulnerable": true,
+                      "criteria": "cpe:2.3:a:siemens:sinec_ins:1.0:-:*:*:*:*:*:*",
+                      "matchCriteriaId": "4664B195-AF14-4834-82B3-0B2C98020EB6"
+                    },
+                    {
+                      "vulnerable": true,
+                      "criteria": "cpe:2.3:a:siemens:sinec_ins:1.0:sp1:*:*:*:*:*:*",
+                      "matchCriteriaId": "75BC588E-CDF0-404E-AD61-02093A1DF343"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "cve": {
+          "id": "CVE-2026-2950",
+          "sourceIdentifier": "ce714d77-add3-4f53-aff5-83d477b104bb",
+          "published": "2026-03-31T20:16:26.207",
+          "lastModified": "2026-11-13T19:15:14.280",
+          "vulnStatus": "Analyzed",
+          "descriptions": [
+            {
+              "lang": "en",
+              "value": "The _.unset and _.omit functions in Lodash are vulnerable to prototype pollution. The fix for CVE-2025-13465 only guards against string key members, so an attacker can bypass the check by passing array-wrapped path segments. This allows deletion of properties from built-in prototypes such as Object.prototype, Number.prototype, and String.prototype. The issue permits deletion of prototype properties but does not allow overwriting their original behavior. The issue is patched from 4.18.0 to 4.18.1 depending on the package: lodash, lodash-es, and lodash-amd in 4.18.1, and the standalone lodash.unset and lodash.omit packages in 4.18.0."
+            }
+          ],
+          "metrics": {
+            "cvssMetricV31": [
+              {
+                "source": "ce714d77-add3-4f53-aff5-83d477b104bb",
+                "type": "Secondary",
+                "cvssData": {
+                  "version": "3.1",
+                  "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:L",
+                  "baseScore": 6.5,
+                  "baseSeverity": "MEDIUM",
+                  "attackVector": "NETWORK",
+                  "attackComplexity": "LOW",
+                  "privilegesRequired": "NONE",
+                  "userInteraction": "NONE",
+                  "scope": "UNCHANGED",
+                  "confidentialityImpact": "NONE",
+                  "integrityImpact": "LOW",
+                  "availabilityImpact": "LOW"
+                },
+                "exploitabilityScore": 3.9,
+                "impactScore": 2.5
+              }
+            ],
+            "ssvcV203": [
+              {
+                "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+                "ssvcData": {
+                  "timestamp": "2026-04-01T13:43:14.280375Z",
+                  "id": "CVE-2026-2950",
+                  "options": [
+                    {
+                      "exploitation": "none"
+                    },
+                    {
+                      "automatable": "yes"
+                    },
+                    {
+                      "technicalImpact": "partial"
+                    }
+                  ],
+                  "role": "CISA Coordinator",
+                  "version": "2.0.3"
+                }
+              }
+            ]
+          },
+          "references": [
+            {
+              "url": "https://cna.openjsf.org/security-advisories.html",
+              "source": "ce714d77-add3-4f53-aff5-83d477b104bb"
+            },
+            {
+              "url": "https://github.com/lodash/lodash/security/advisories/GHSA-f23m-r3pf-42rh",
+              "source": "ce714d77-add3-4f53-aff5-83d477b104bb"
+            }
+          ],
+          "configurations": [
+            {
+              "nodes": [
+                {
+                  "operator": "OR",
+                  "cpeMatch": [
+                    {
+                      "vulnerable": true,
+                      "criteria": "cpe:2.3:a:lodash:lodash:*:*:*:*:*:node.js:*:*",
+                      "versionStartIncluding": "4.17.23",
+                      "versionEndExcluding": "4.18.1",
+                      "matchCriteriaId": "FED36A3D-5790-4B2D-B827-71E5454E5DBC"
+                    },
+                    {
+                      "vulnerable": true,
+                      "criteria": "cpe:2.3:a:lodash:lodash-amd:*:*:*:*:*:node.js:*:*",
+                      "versionStartIncluding": "4.17.23",
+                      "versionEndExcluding": "4.18.1",
+                      "matchCriteriaId": "D02E7CE5-7A4F-4DC5-BC96-EED1E008F61F"
+                    },
+                    {
+                      "vulnerable": true,
+                      "criteria": "cpe:2.3:a:lodash:lodash-es:*:*:*:*:*:node.js:*:*",
+                      "versionStartIncluding": "4.17.23",
+                      "versionEndExcluding": "4.18.1",
+                      "matchCriteriaId": "91574A92-44AA-4E8E-917B-9141C826DD61"
+                    },
+                    {
+                      "vulnerable": true,
+                      "criteria": "cpe:2.3:a:lodash:lodash.omit:*:*:*:*:*:node.js:*:*",
+                      "versionEndExcluding": "4.18.0",
+                      "matchCriteriaId": "5DAA3F51-5515-4FC3-87AD-90CEB94C7FAE"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "cve": {
+          "id": "CVE-2026-44490",
+          "sourceIdentifier": "security-advisories@github.com",
+          "published": "2026-06-11T17:16:33.027",
+          "lastModified": "2026-06-17T10:50:43.067",
+          "vulnStatus": "Analyzed",
+          "descriptions": [
+            {
+              "lang": "en",
+              "value": "Axios is a promise based HTTP client for the browser and Node.js. Prior to 0.32.0 and 1.16.0, axios exposes two read-side prototype-pollution gadgets. When Object.prototype is polluted by an upstream dependency in the same process (e.g. lodash _.merge / CVE-2018-16487), axios silently picks up the polluted values. (1) lib/utils.js line 406 builds merge()'s accumulator as result = {}, so result[targetKey] (line 414) walks Object.prototype and the polluted bucket's own keys are copied into the merged headers and ride out on the wire. (2) lib/core/mergeConfig.js line 26 builds the hasOwnProperty descriptor as a plain-object literal. Object.defineProperty reads descriptor.get/descriptor.set via the prototype chain, so a polluted Object.prototype.get or Object.prototype.set makes the call throw TypeError synchronously on every axios request. This vulnerability is fixed in 0.32.0 and 1.16.0."
+            }
+          ],
+          "metrics": {
+            "cvssMetricV31": [
+              {
+                "source": "security-advisories@github.com",
+                "type": "Secondary",
+                "cvssData": {
+                  "version": "3.1",
+                  "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:L/A:L",
+                  "baseScore": 4.8,
+                  "baseSeverity": "MEDIUM",
+                  "attackVector": "NETWORK",
+                  "attackComplexity": "HIGH",
+                  "privilegesRequired": "NONE",
+                  "userInteraction": "NONE",
+                  "scope": "UNCHANGED",
+                  "confidentialityImpact": "NONE",
+                  "integrityImpact": "LOW",
+                  "availabilityImpact": "LOW"
+                },
+                "exploitabilityScore": 2.2,
+                "impactScore": 2.5
+              }
+            ],
+            "ssvcV203": [
+              {
+                "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0",
+                "ssvcData": {
+                  "timestamp": "2026-06-11T17:22:28.158626Z",
+                  "id": "CVE-2026-44490",
+                  "options": [
+                    {
+                      "exploitation": "poc"
+                    },
+                    {
+                      "automatable": "no"
+                    },
+                    {
+                      "technicalImpact": "partial"
+                    }
+                  ],
+                  "role": "CISA Coordinator",
+                  "version": "2.0.3"
+                }
+              }
+            ]
+          },
+          "references": [
+            {
+              "url": "https://github.com/axios/axios/security/advisories/GHSA-898c-q2cr-xwhg",
+              "source": "security-advisories@github.com"
+            },
+            {
+              "url": "https://github.com/axios/axios/security/advisories/GHSA-898c-q2cr-xwhg",
+              "source": "134c704f-9b21-4f2e-91b3-4a467353bcc0"
+            }
+          ],
+          "configurations": [
+            {
+              "nodes": [
+                {
+                  "operator": "OR",
+                  "cpeMatch": [
+                    {
+                      "vulnerable": true,
+                      "criteria": "cpe:2.3:a:axios:axios:*:*:*:*:*:node.js:*:*",
+                      "versionEndExcluding": "0.32.0",
+                      "matchCriteriaId": "CC9D9AB4-047A-4638-AF10-7D08587A01C8"
+                    },
+                    {
+                      "vulnerable": true,
+                      "criteria": "cpe:2.3:a:axios:axios:*:*:*:*:*:node.js:*:*",
+                      "versionStartIncluding": "1.0.0",
+                      "versionEndExcluding": "1.16.0",
+                      "matchCriteriaId": "BE82EB7B-A379-416F-9737-4191F720B8C6"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

@@ -20,6 +20,16 @@ import { compareVersions } from './versionRange';
 /**
  * NVD API response types
  */
+interface CpeMatch {
+  vulnerable: boolean;
+  criteria: string;
+  matchCriteriaId: string;
+  versionStartIncluding?: string;
+  versionStartExcluding?: string;
+  versionEndIncluding?: string;
+  versionEndExcluding?: string;
+}
+
 interface NVDCVE {
   id: string;
   sourceIdentifier: string;
@@ -69,15 +79,7 @@ interface NVDCVE {
   configurations?: Array<{
     nodes: Array<{
       operator: string;
-      cpeMatch: Array<{
-        vulnerable: boolean;
-        criteria: string;
-        matchCriteriaId: string;
-        versionStartIncluding?: string;
-        versionStartExcluding?: string;
-        versionEndIncluding?: string;
-        versionEndExcluding?: string;
-      }>;
+      cpeMatch: CpeMatch[];
     }>;
   }>;
 }
@@ -92,6 +94,58 @@ interface NVDResponse {
   vulnerabilities: Array<{
     cve: NVDCVE;
   }>;
+}
+
+/**
+ * Fields of a CPE 2.3 name, unescaped:
+ * cpe:2.3:part:vendor:product:version:update:edition:language:sw_edition:target_sw:target_hw:other
+ */
+function parseCpe(criteria: string): string[] {
+  return criteria
+    .toLowerCase()
+    .split(/(?<!\\):/)
+    .map((field) => field.replace(/\\(.)/g, '$1'));
+}
+
+/** The single version a CPE names, or null when it covers a range or all versions */
+function cpeVersion(match: CpeMatch): string | null {
+  const version = parseCpe(match.criteria)[5];
+  return version && version !== '*' && version !== '-' ? version : null;
+}
+
+function hasVersionInfo(match: CpeMatch): boolean {
+  return Boolean(
+    cpeVersion(match) ||
+    match.versionStartIncluding ||
+    match.versionStartExcluding ||
+    match.versionEndIncluding ||
+    match.versionEndExcluding
+  );
+}
+
+/**
+ * The vulnerable products of a CVE that are this npm package. NVD marks npm packages with the
+ * "node.js" (or "nodejs") platform, which tells npm's tar (npmjs:tar) from GNU tar (gnu:tar).
+ */
+function findPackageCpeMatches(cve: NVDCVE, packageName: string): CpeMatch[] {
+  const name = packageName.toLowerCase();
+  const scoped = /^@([^/]+)\/(.+)$/.exec(name);
+  const scope = scoped?.[1];
+  const products = scoped
+    ? [name, `${scope}/${scoped[2]}`, `${scope}-${scoped[2]}`]
+    : [name, name.replace(/^node-/, '')]; // node-forge is listed as digitalbazaar:forge
+
+  const matches = (cve.configurations ?? [])
+    .flatMap((cfg) => cfg.nodes ?? [])
+    .flatMap((node) => node.cpeMatch ?? []);
+
+  return matches.filter((match) => {
+    if (!match.vulnerable) return false;
+    const cpe = parseCpe(match.criteria);
+    const [vendor, product, platform] = [cpe[3], cpe[4], cpe[10]];
+    if (!product || (platform !== 'node.js' && platform !== 'nodejs')) return false;
+    return products.includes(product) || (vendor === scope && product === scoped?.[2]);
+  });
 }
 
 /**
@@ -138,7 +192,8 @@ export class CVEProvider implements IoCProvider {
 
   /**
    * Query vulnerabilities for a package
-   * Note: NVD doesn't directly map to npm packages, so we search by keyword
+   * Note: NVD has no npm lookup, so we search by keyword and keep the CVEs whose product data
+   * names the package
    */
   async query(options: IoCQueryOptions): Promise<IoCResponse> {
     const startTime = Date.now();
@@ -157,9 +212,6 @@ export class CVEProvider implements IoCProvider {
     }
 
     try {
-      // NVD API search by keyword (package name)
-      // Note: NVD primarily focuses on software, not npm packages directly
-      // We search for CVEs that mention the package name
       const keywordSearch = `keywordSearch=${encodeURIComponent(options.packageName)}`;
       const url = `${this.baseUrl}?${keywordSearch}&resultsPerPage=${options.maxResults || 20}`;
 
@@ -306,80 +358,24 @@ export class CVEProvider implements IoCProvider {
       references,
     };
 
-    // Filter false positives: NVD keyword search matches substrings
-    // e.g. "commander" -> "Total Commander", "glob" -> "uses glob to generate"
-    const packageNameLower = packageName.toLowerCase();
-    const packageNorm = packageNameLower.replace(/^@/, '').replace(/\//g, '-');
-
-    // Prefer CPE: if CPE exists, require package to appear as product/vendor
-    const configs = cve.configurations?.flatMap((cfg) => cfg.nodes ?? []) ?? [];
-    const allCriteria = configs.flatMap(
-      (n) => n.cpeMatch?.map((m: { criteria: string }) => m.criteria) ?? []
-    );
-    const hasMatchingCpe = allCriteria.some(
-      (c: string) =>
-        c.toLowerCase().includes(`:${packageNameLower}:`) ||
-        c.toLowerCase().includes(`:${packageNorm}:`)
-    );
-
-    if (!hasMatchingCpe) {
-      const descriptionLower = description.toLowerCase();
-      const inDesc =
-        descriptionLower.includes(packageNameLower) || descriptionLower.includes(packageNorm);
-      if (!inDesc) {
-        logger.debug(`CVE ${cve.id} excluded: package "${packageName}" not in description`);
-        return null;
-      }
-      // Exclude common-word false positives: "glob", "tar", "commander" (Total Commander, Midnight Commander), "husky" (HUSKY RTU/WordPress)
-      const commonWords = ['glob', 'tar', 'run', 'link', 'node', 'commander', 'husky'];
-      if (commonWords.includes(packageNameLower)) {
-        // Explicit exclusion: "Midnight Commander" and "Total Commander" are different products from npm commander
-        if (
-          packageNameLower === 'commander' &&
-          (descriptionLower.includes('midnight commander') ||
-            descriptionLower.includes('total commander'))
-        ) {
-          logger.debug(
-            `CVE ${cve.id} excluded: "${packageName}" matches different product (Midnight/Total Commander)`
-          );
-          return null;
-        }
-        // Require product-like mention (e.g. "glob package", "Axios up to")
-        const productLike =
-          new RegExp(`\\b${packageNameLower}\\s+(package|up to|before|through|version)`, 'i').test(
-            description
-          ) || new RegExp(`(package|npm)\\s+${packageNameLower}\\b`, 'i').test(description);
-        if (!productLike) {
-          logger.debug(
-            `CVE ${cve.id} excluded: "${packageName}" likely common-word false positive`
-          );
-          return null;
-        }
-      }
-    }
-
-    // js-yaml: CVEs about grunt/shiba using js-yaml unsafely, not js-yaml itself (run for all, not just commonWords)
-    const desc = description.toLowerCase();
-    if (
-      packageNameLower === 'js-yaml' &&
-      (desc.includes('package grunt') ||
-        desc.includes('package shiba') ||
-        desc.includes('grunt.file.readyaml') ||
-        desc.includes('of package shiba'))
-    ) {
-      logger.debug(`CVE ${cve.id} excluded: "${packageName}" CVE targets grunt/shiba, not js-yaml`);
+    // The keyword search returns every CVE whose text contains the name ("nitro" finds Nitro
+    // PDF), so only product data that names this npm package counts. CVEs without product data
+    // are left to the npm and GitHub advisory providers, which look packages up by name.
+    const packageMatches = findPackageCpeMatches(cve, packageName);
+    if (packageMatches.length === 0) {
+      logger.debug(`CVE ${cve.id} excluded: product data does not name npm package ${packageName}`);
       return null;
     }
 
-    // Version-aware filtering: if we have package version and CPE version range, exclude when not affected
     if (version && version !== 'unknown') {
-      const isVersionAffected = this.isVersionAffectedByCve(cve, version);
-      if (!isVersionAffected) {
+      if (!packageMatches.some((match) => this.isVersionInCpeRange(version, match))) {
         logger.debug(`CVE ${cve.id} excluded: package version ${version} not in affected range`);
         return null;
       }
-      // Fallback: parse "fixed in X" / "prior to X" from description when NVD has no CPE version bounds
-      const fixedIn = this.parseFixedVersionFromDescription(description);
+      // Without any version in the product data, fall back to "fixed in X" / "prior to X"
+      const fixedIn = packageMatches.some(hasVersionInfo)
+        ? null
+        : this.parseFixedVersionFromDescription(description);
       if (fixedIn && compareVersions(version, fixedIn) >= 0) {
         logger.debug(
           `CVE ${cve.id} excluded: package version ${version} >= fixed version ${fixedIn}`
@@ -409,42 +405,11 @@ export class CVEProvider implements IoCProvider {
     };
   }
 
-  /**
-   * Check if package version falls within CVE's affected range (from NVD CPE match)
-   * Returns true if affected or if version range cannot be determined (conservative)
-   */
-  private isVersionAffectedByCve(cve: NVDCVE, version: string): boolean {
-    const configs = cve.configurations?.flatMap((cfg) => cfg.nodes ?? []) ?? [];
-    const allMatches = configs.flatMap((n) => n.cpeMatch ?? []).filter((m) => m.vulnerable);
+  /** True when the version is in the product's affected range, or the range is not stated */
+  private isVersionInCpeRange(version: string, match: CpeMatch): boolean {
+    const exactVersion = cpeVersion(match);
+    if (exactVersion) return compareVersions(version, exactVersion) === 0;
 
-    if (allMatches.length === 0) return true; // No version info, assume affected
-
-    // If any match has no version bounds, assume affected
-    const matchesWithBounds = allMatches.filter(
-      (m) =>
-        m.versionStartIncluding ||
-        m.versionStartExcluding ||
-        m.versionEndIncluding ||
-        m.versionEndExcluding
-    );
-    if (matchesWithBounds.length === 0) return true;
-
-    // Version is not affected only if ALL matches with bounds exclude it
-    for (const match of matchesWithBounds) {
-      if (this.isVersionInCpeRange(version, match)) return true;
-    }
-    return false;
-  }
-
-  private isVersionInCpeRange(
-    version: string,
-    match: {
-      versionStartIncluding?: string;
-      versionStartExcluding?: string;
-      versionEndIncluding?: string;
-      versionEndExcluding?: string;
-    }
-  ): boolean {
     try {
       if (match.versionStartIncluding && compareVersions(version, match.versionStartIncluding) < 0)
         return false;

@@ -199,6 +199,104 @@ describe('NVD CVE provider', () => {
     expect(r.results[0]?.references).toContain('https://nvd.nist.gov/vuln/detail/CVE-2022-24771');
   });
 
+  // Real NVD responses that a scan pinned on unrelated npm packages: Nitro PDF, Chrome's
+  // bindings, Nuxt Content, Deno and Dokploy. Each only mentions the package's name.
+  it.each([
+    ['nitro', '3.0.261103-rc'],
+    ['bindings', '1.5.0'],
+    ['better-sqlite3', '12.11.1'],
+    ['typescript', '5.9.3'],
+    ['libsql', '0.4.7'],
+    ['nitro', undefined],
+  ])('reports nothing for %s@%s when CVEs only share its name', async (packageName, version) => {
+    http.on('services.nvd.nist.gov', 'nvd-name-collisions');
+    const provider = createCVEProvider({ enabled: true, timeout: 1000 });
+    const r = await provider.query({ packageName, ...(version ? { version } : {}) });
+    expect(r.metadata.error).toBeUndefined();
+    expect(r.results).toEqual([]);
+  });
+
+  it("checks the version against the package's own range, not other listed products", async () => {
+    http.on('services.nvd.nist.gov', 'nvd-lodash');
+    const provider = createCVEProvider({ enabled: true, timeout: 1000 });
+    const idsFor = async (version: string) =>
+      (await provider.query({ packageName: 'lodash', version })).results.map(
+        (x) => x.vulnerabilityId
+      );
+
+    expect(await idsFor('4.17.11')).toEqual(
+      expect.arrayContaining(['CVE-2019-10744', 'CVE-2021-23337'])
+    );
+    expect(await idsFor('4.17.15')).not.toContain('CVE-2019-10744');
+    expect(await idsFor('4.17.15')).toContain('CVE-2021-23337');
+    // axios CVE that mentions lodash
+    expect(await idsFor('4.17.11')).not.toContain('CVE-2026-44490');
+  });
+
+  describe('CPE matching', () => {
+    const query = async (
+      packageName: string,
+      version: string,
+      criteria: string,
+      range: Record<string, string> = {},
+      description = 'A flaw.'
+    ) => {
+      http.on('services.nvd.nist.gov', {
+        body: {
+          vulnerabilities: [
+            {
+              cve: {
+                id: 'CVE-2020-0001',
+                descriptions: [{ lang: 'en', value: description }],
+                references: [],
+                configurations: [
+                  {
+                    nodes: [
+                      { operator: 'OR', cpeMatch: [{ vulnerable: true, criteria, ...range }] },
+                    ],
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      });
+      const provider = createCVEProvider({ enabled: true, timeout: 1000 });
+      return (await provider.query({ packageName, version })).results.length;
+    };
+
+    it.each([
+      ['tar', 'cpe:2.3:a:npmjs:tar:*:*:*:*:*:node.js:*:*', 1],
+      ['babel', 'cpe:2.3:a:babeljs:babel:*:*:*:*:*:nodejs:*:*', 1],
+      ['tar', 'cpe:2.3:a:gnu:tar:*:*:*:*:*:*:*:*', 0],
+      ['lodash', 'cpe:2.3:a:lodash:lodash-es:*:*:*:*:*:node.js:*:*', 0],
+      ['lodash', 'cpe:2.3:a:lodash:other:*:*:*:*:*:node.js:*:*', 0],
+      [
+        '@awsui/components-react',
+        'cpe:2.3:a:amazon:awsui\\/components-react:*:*:*:*:*:node.js:*:*',
+        1,
+      ],
+      ['@acme/utils', 'cpe:2.3:a:acme:utils:*:*:*:*:*:node.js:*:*', 1],
+      ['@acme/utils', 'cpe:2.3:a:other:utils:*:*:*:*:*:node.js:*:*', 0],
+    ])('%s against %s gives %i', async (name, criteria, expected) => {
+      expect(await query(name, '1.0.0', criteria)).toBe(expected);
+    });
+
+    it('honours a single version named in the CPE', async () => {
+      const cpe = 'cpe:2.3:a:x:event-thing:3.3.6:*:*:*:*:node.js:*:*';
+      expect(await query('event-thing', '3.3.6', cpe)).toBe(1);
+      expect(await query('event-thing', '3.3.5', cpe)).toBe(0);
+    });
+
+    it('trusts the CPE range over a fixed version from another release line', async () => {
+      const cpe = 'cpe:2.3:a:x:multi:*:*:*:*:*:node.js:*:*';
+      const range = { versionStartIncluding: '2.0.0', versionEndExcluding: '2.0.5' };
+      const text = 'Fixed in 1.2.3 and 2.0.5.';
+      expect(await query('multi', '2.0.1', cpe, range, text)).toBe(1);
+      expect(await query('multi', '2.0.5', cpe, range, text)).toBe(0);
+    });
+  });
+
   it('returns an empty result with the error recorded when NVD rate-limits', async () => {
     http.on('services.nvd.nist.gov', 'http-429');
     const provider = createCVEProvider({ enabled: true, timeout: 1000 });
